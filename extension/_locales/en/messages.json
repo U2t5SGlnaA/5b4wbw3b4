@@ -18,7 +18,7 @@
     "message": "Try again"
   },
   "autoTranslate": {
-    "message": "Auto-translate"
+    "message": "Translate chat"
   },
   "translateGroup": {
     "message": "Translate this chat"
@@ -31,9 +31,6 @@
   },
   "translateDraft": {
     "message": "Translate draft"
-  },
-  "shortcut": {
-    "message": "Alt+T. You check it and press send yourself."
   },
   "notSetUp": {
     "message": "LingoBubble is not set up yet."
@@ -185,12 +182,6 @@
   "optDeeplHint": {
     "message": "Needs a DeepL API plan. A normal DeepL Translator subscription has no API key."
   },
-  "optLanguage": {
-    "message": "My language"
-  },
-  "optLanguageHint": {
-    "message": "Received messages are translated into this language."
-  },
   "optContext": {
     "message": "Send up to 5 earlier messages for context"
   },
@@ -201,7 +192,7 @@
     "message": "Your data"
   },
   "optPrivacyText": {
-    "message": "Messages you translate, and drafts you translate before sending, go to the service chosen above. With auto-translate on, that includes every received message that appears on screen. WhatsApp’s end-to-end encryption does not cover this copy; the service’s own privacy terms apply."
+    "message": "Messages you translate, and drafts you translate before sending, go to the service chosen above. With automatic translation on, that includes every message in another language that appears on screen, and what you write when you press Enter. WhatsApp’s end-to-end encryption does not cover this copy; the service’s own privacy terms apply."
   },
   "optPrivacyLocal": {
     "message": "Your API key, settings, chat names and translations are stored unencrypted in this browser only."
@@ -254,5 +245,77 @@
   },
   "optUnofficial": {
     "message": "Unofficial extension. Not affiliated with WhatsApp or Meta."
+  },
+  "addLanguage": {
+    "message": "Add a language…"
+  },
+  "optSendLangs": {
+    "message": "Languages I use"
+  },
+  "optSendLangsHint": {
+    "message": "Only these are listed in a chat. Each chat remembers the one you pick."
+  },
+  "optRemoveLang": {
+    "message": "Remove $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoTranslateHint": {
+    "message": "Automatically translate messages in other languages into: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoSend": {
+    "message": "Translate my replies"
+  },
+  "autoSendHint": {
+    "message": "Enter or the send button first replaces your text with the translation. Check it, then press again to send."
+  },
+  "enterToSend": {
+    "message": "Press Enter to send"
+  },
+  "enterSendsOriginal": {
+    "message": "Enter now sends your original text"
+  },
+  "sameLanguage": {
+    "message": "Already in this language."
+  },
+  "defaultLanguage": {
+    "message": "$VALUE$ (default)",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optDirections": {
+    "message": "Translation in both directions"
+  },
+  "optSavedAtOnce": {
+    "message": "Changes here are saved right away."
+  },
+  "optReading": {
+    "message": "Messages in the chat"
+  },
+  "optWriting": {
+    "message": "What I send"
+  },
+  "optTranslateTo": {
+    "message": "Translate into"
+  },
+  "optAuto": {
+    "message": "Translate automatically"
+  },
+  "optAutoHint": {
+    "message": "Every message in another language is translated once it is on screen, yours included."
+  },
+  "optDefaultHint": {
+    "message": "Used unless you pick another language in a chat."
   }
 }

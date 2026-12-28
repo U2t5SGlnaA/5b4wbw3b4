@@ -223,8 +223,11 @@
 .lb-busy .lb-icon { animation: lb-pulse 1s ease-in-out infinite alternate; }
 @keyframes lb-pulse { to { opacity: 0.25; } }
 
+@container (max-width: 720px) {
+  .lb-prefix, .lb-button .lb-icon + .lb-caption { display: none; }
+  .lb-button:has(.lb-icon) { padding: 0 10px; }
+}
 @container (max-width: 460px) {
-  .lb-prefix { display: none; }
   .lb-select { max-width: 110px; }
 }
 @media (prefers-reduced-motion: reduce) {

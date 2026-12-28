@@ -18,7 +18,7 @@
     "message": "重试"
   },
   "autoTranslate": {
-    "message": "自动翻译"
+    "message": "翻译聊天"
   },
   "translateGroup": {
     "message": "翻译此聊天"
@@ -31,9 +31,6 @@
   },
   "translateDraft": {
     "message": "翻译草稿"
-  },
-  "shortcut": {
-    "message": "Alt+T。译文由你检查后自己发送。"
   },
   "notSetUp": {
     "message": "LingoBubble 还没设置好。"
@@ -185,12 +182,6 @@
   "optDeeplHint": {
     "message": "需要开通 DeepL API 套餐，普通 DeepL 翻译订阅不带 API key。"
   },
-  "optLanguage": {
-    "message": "我的语言"
-  },
-  "optLanguageHint": {
-    "message": "收到的消息会翻译成这种语言。"
-  },
   "optContext": {
     "message": "附带最多 5 条之前的消息作为上下文"
   },
@@ -201,7 +192,7 @@
     "message": "数据说明"
   },
   "optPrivacyText": {
-    "message": "你翻译的消息和草稿会发送给上面选择的服务。打开自动翻译后，屏幕上出现的每条收到的消息都会发送。这部分内容不受 WhatsApp 端到端加密保护，适用该服务自己的隐私条款。"
+    "message": "你翻译的消息和草稿会发送给上面选择的服务。打开自动翻译后，屏幕上出现的外语消息，以及你按 Enter 时写好的内容，都会发送。这部分内容不受 WhatsApp 端到端加密保护，适用该服务自己的隐私条款。"
   },
   "optPrivacyLocal": {
     "message": "API key、设置、聊天名称和译文只保存在这个浏览器中，未加密。"
@@ -254,5 +245,77 @@
   },
   "optUnofficial": {
     "message": "非官方插件，与 WhatsApp、Meta 没有关联。"
+  },
+  "addLanguage": {
+    "message": "添加语言…"
+  },
+  "optSendLangs": {
+    "message": "常用语言"
+  },
+  "optSendLangsHint": {
+    "message": "聊天里只列出这些语言，每个对话会记住你选的那一种。"
+  },
+  "optRemoveLang": {
+    "message": "移除$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoTranslateHint": {
+    "message": "自动把外语消息翻译成：$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoSend": {
+    "message": "翻译我发的"
+  },
+  "autoSendHint": {
+    "message": "按 Enter 或发送键时，先把你写的内容换成译文；检查后再按一次才会发出。"
+  },
+  "enterToSend": {
+    "message": "再按 Enter 发送"
+  },
+  "enterSendsOriginal": {
+    "message": "再按 Enter 会发送原文"
+  },
+  "sameLanguage": {
+    "message": "已经是这种语言，无需翻译。"
+  },
+  "defaultLanguage": {
+    "message": "$VALUE$（默认）",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optDirections": {
+    "message": "双向翻译"
+  },
+  "optSavedAtOnce": {
+    "message": "以下改动立即保存。"
+  },
+  "optReading": {
+    "message": "聊天里的消息"
+  },
+  "optWriting": {
+    "message": "我发出的消息"
+  },
+  "optTranslateTo": {
+    "message": "翻译成"
+  },
+  "optAuto": {
+    "message": "自动翻译"
+  },
+  "optAutoHint": {
+    "message": "外语消息出现在屏幕上就会翻译，包括你自己发出的。"
+  },
+  "optDefaultHint": {
+    "message": "没有在聊天里单独选择语言时，使用这一项。"
   }
 }

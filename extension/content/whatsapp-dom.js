@@ -129,6 +129,17 @@ globalThis.WhatsAppDom = (() => {
 
   const GAP = 8; // around the bar
 
+  // The send button has no stable name in every version; it is the last one.
+  function isSendButton(target) {
+    const box = composer();
+    const button = target.closest?.('button, [role="button"]');
+    if (!button || !box?.contains(button)) return false;
+    if (button.matches('[data-icon*="send"]') || button.querySelector('[data-icon*="send"]')) return true;
+    const rtl = getComputedStyle(box).direction === 'rtl';
+    const edge = (el) => (rtl ? -el.getBoundingClientRect().left : el.getBoundingClientRect().right);
+    return [...box.querySelectorAll('button, [role="button"]')].every((el) => edge(el) <= edge(button));
+  }
+
   // Keeps `px` free at the end of the message list, so the last message is not
   // covered. A border also works when the list reaches below the message box.
   let reservedIn = null;
@@ -289,5 +300,6 @@ globalThis.WhatsAppDom = (() => {
   return {
     main, footer, editor, chatTitle, messages, messageText, messageId,
     isIncoming, isGroup, readDraft, replaceDraft, placeBar, reserve, keepAtEnd,
+    isSendButton,
   };
 })();

@@ -1,4 +1,4 @@
-import { fromLocale } from './languages.js';
+import { fromLocale, isKnown } from './languages.js';
 
 export const DEEPL_FREE = 'https://api-free.deepl.com';
 export const DEEPL_PRO = 'https://api.deepl.com';
@@ -25,6 +25,18 @@ export async function loadSettings() {
     openai: { ...base.openai, ...settings.openai },
     claude: { ...base.claude, ...settings.claude },
     deepl: { ...base.deepl, ...settings.deepl },
+  };
+}
+
+// Choices that take effect as soon as they are made, in the settings or a chat.
+export async function loadChoices() {
+  const { auto = false, autoSend = false, sendLangs = ['en'], defaultLang = '' } =
+    await chrome.storage.local.get(['auto', 'autoSend', 'sendLangs', 'defaultLang']);
+  return {
+    auto, // translate messages in the chat
+    autoSend, // translate what the user writes before it is sent
+    sendLangs: sendLangs.filter(isKnown), // offered in a chat, in this order
+    defaultLang: isKnown(defaultLang) ? defaultLang : '', // '' follows the contact
   };
 }
 

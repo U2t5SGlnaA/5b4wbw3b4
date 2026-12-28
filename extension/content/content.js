@@ -7,6 +7,7 @@
 
   const MAX_PARALLEL = 3;
   const CONTEXT_MESSAGES = 5;
+  const ADD_LANGUAGE = 'add';
   // Errors about one message. Any other error would hit every message, so it
   // pauses automatic translation instead of failing again and again.
   const MESSAGE_ERRORS = new Set(['refused', 'empty', 'too_long']);
@@ -15,9 +16,12 @@
   let chat = '';
   let bar = null;
   let barSignature = '';
-  let notice = null; // { text, label?, original?, copy?, error?, settings?, resume? }
+  let notice = null; // { text, label?, hint?, original?, copy?, error?, settings?, resume? }
   let draft = null; // { original, translated } while the box holds our translation
   let translatingDraft = false;
+  let approved = null; // a draft that may be sent as it is
+  let typed = { text: '', lang: null }; // the current draft and its language
+  let contact = { seen: '', lang: null }; // the language the contact writes in
   let autoPaused = false;
 
   // ------------------------------------------------------------- background
@@ -73,13 +77,41 @@
     return null;
   }
 
+  // Language detection is shaky for short texts, the script is not: without a
+  // single Chinese character, for example, a text cannot be Chinese.
+  const SCRIPTS = {
+    zh: 'Han', ja: 'Han}\\p{Script=Hiragana}\\p{Script=Katakana', ko: 'Hangul', ru: 'Cyrillic', uk: 'Cyrillic',
+    ar: 'Arabic', fa: 'Arabic', ur: 'Arabic', he: 'Hebrew', el: 'Greek', hi: 'Devanagari', bn: 'Bengali', th: 'Thai',
+  };
+  const couldBe = (lang, text) => new RegExp(`[\\p{Script=${SCRIPTS[lang] ?? 'Latin'}}]`, 'u').test(text);
+
   const hasWords = (text) => /\p{L}/u.test(text.replace(/https?:\/\/\S+/g, ''));
 
-  async function guessChatLanguage() {
+  async function updateContact() {
     const received = dom.messages().filter((el) => dom.isIncoming(el)).slice(-10);
-    const found = await detect(received.map(dom.messageText).join('\n'));
-    if (!found || found === base(state.myLang)) return null;
-    return state.languages.find((code) => base(code) === found) ?? null;
+    const seen = `${chat}\n${received.map(dom.messageText).join('\n')}`;
+    if (seen === contact.seen) return;
+    const next = { seen, lang: null };
+    contact = next;
+    next.lang = await detect(seen.slice(chat.length + 1)).catch(() => null);
+  }
+
+  async function updateTyped(text) {
+    if (text === typed.text) return;
+    const next = { text, lang: undefined }; // not known yet
+    typed = next;
+    next.lang = await detect(text).catch(() => null);
+  }
+
+  // The language to write to this chat in. null: unknown. NONE: the contact
+  // uses the user's own language, so there is nothing to translate.
+  const NONE = Symbol('none');
+  function sendTarget() {
+    const own = base(state.myLang);
+    if (state.chat.lang) return base(state.chat.lang) === own ? NONE : state.chat.lang;
+    if (contact.lang === own) return NONE;
+    if (state.defaultLang) return base(state.defaultLang) === own ? NONE : state.defaultLang;
+    return state.languages.find((code) => base(code) === contact.lang) ?? null;
   }
 
   // --------------------------------------------------------------- messages
@@ -137,7 +169,8 @@
 
   function iconButton(className, name, text, onClick) {
     const button = el('button', className, '', onClick);
-    button.append(icon(name), text);
+    button.append(icon(name));
+    if (text) button.append(el('span', 'lb-caption', text));
     return button;
   }
 
@@ -197,7 +230,7 @@
     for (const node of onScreen) {
       const entry = entryOf.get(node);
       if (!node.isConnected) onScreen.delete(node);
-      else if (entry?.status === 'idle' && entry.incoming && !queue.includes(entry)) queue.push(entry);
+      else if (entry?.status === 'idle' && !queue.includes(entry)) queue.push(entry);
     }
     while (active < MAX_PARALLEL && queue.length) {
       const entry = queue.pop(); // newest message first
@@ -226,9 +259,7 @@
 
   function decorate(message, enabled) {
     let node = message.querySelector(':scope > .lb-msg');
-    const incoming = dom.isIncoming(message);
-    // Your own messages get a button as well, but are never sent automatically.
-    const text = enabled && incoming !== null ? dom.messageText(message) : '';
+    const text = enabled ? dom.messageText(message) : '';
     if (!text || !hasWords(text)) {
       node?.remove();
       return;
@@ -237,7 +268,7 @@
     const id = `${dom.messageId(message)}\n${text}`; // editing a message makes a new entry
     let entry = entries.get(id);
     if (!entry) {
-      entry = { text, incoming, status: 'checking', node: null };
+      entry = { text, status: 'checking', node: null };
       entries.set(id, entry);
       const created = entry;
       detect(text).catch(() => null).then((lang) => {
@@ -263,7 +294,28 @@
     renderBar();
   }
 
-  async function translateDraft() {
+  // With automatic translation on, sending goes in two steps: the first Enter
+  // or click on the send button translates, the second one sends. Returns
+  // whether this is the first step.
+  function mustTranslateFirst() {
+    if (!state?.ready || !state.autoSend || (dom.isGroup() && !state.chat.group)) return false;
+    if (translatingDraft) return true;
+    const box = dom.editor();
+    const text = box ? dom.readDraft(box) : '';
+    if (!hasWords(text) || text === approved || text === draft?.translated) return false;
+    if (/(^|\s)[@:][\p{L}\w]*$/u.test(text)) return false; // picking a mention or an emoji
+    const target = sendTarget();
+    if (target === NONE) return false;
+    if (!couldBe(base(state.myLang), text)) return false;
+    const lang = typed.text === text ? typed.lang : undefined;
+    if (lang && target && lang === base(target)) return false;
+    // A translation that was corrected by hand is fine, new text is not. When
+    // Enter comes before the language is known, translate to be safe.
+    if (draft && lang !== undefined && lang !== base(state.myLang)) return false;
+    return true;
+  }
+
+  async function translateDraft(sending = false) {
     if (translatingDraft || !state) return;
     if (!state.ready) return void send({ type: 'openOptions' });
     const box = dom.editor();
@@ -272,31 +324,41 @@
     if (draft && original === draft.translated) return; // already translated
 
     const inChat = chat;
+    // Never leave the user unable to send: after a problem the next Enter works.
+    const giveUp = (next) => {
+      if (sending) approved = original;
+      say({ ...next, hint: sending ? t('enterSendsOriginal') : '', error: true });
+    };
     translatingDraft = true;
     say(null);
     try {
-      let lang = state.chat.lang;
-      if (!lang) {
-        lang = await guessChatLanguage();
-        if (inChat !== chat) return;
-        if (!lang) return say({ text: t('chooseLanguage'), error: true });
+      await updateContact();
+      const isMine = (await detect(original).catch(() => null)) === base(state?.myLang ?? '');
+      if (inChat !== chat || !state) return;
+      const lang = sendTarget();
+      if (!lang || lang === NONE) return giveUp({ text: t('chooseLanguage') });
+      if (!state.chat.lang && lang !== state.defaultLang) {
+        // Remember what was detected; older messages may not be loaded next time.
         state.chat = { ...state.chat, lang };
         send({ type: 'setChat', chat: inChat, patch: { lang } });
         renderBar();
       }
-      const reply = await send({ type: 'translate', text: original, targetLang: lang, context: contextFor(null) });
+      const reply = await send({
+        type: 'translate', text: original, targetLang: lang, context: contextFor(null), isMine,
+      });
       if (inChat !== chat) return;
-      if (!reply.ok) return say({ text: errorText(reply), error: true, settings: needsSettings(reply.code) });
+      if (!reply.ok) return giveUp({ text: errorText(reply), settings: needsSettings(reply.code) });
       // Never overwrite something typed, or sent, while we were waiting.
       const current = dom.editor();
       if (!current || dom.readDraft(current) !== original) return say({ text: t('draftChanged') });
       if (!(await dom.replaceDraft(current, reply.value))) {
-        return say({ text: t('insertFailed', reply.value), copy: reply.value, error: true });
+        return giveUp({ text: t('insertFailed', reply.value), copy: reply.value });
       }
       const translated = dom.readDraft(current);
       if (!translated) return; // already sent
       draft = { original, translated };
-      say({ label: t('original'), text: original, original });
+      if (translated === original) return say(sending ? { text: t('sameLanguage'), hint: t('enterToSend') } : null);
+      say({ label: t('original'), text: original, original, hint: sending ? t('enterToSend') : '' });
     } finally {
       translatingDraft = false;
       renderBar();
@@ -306,6 +368,7 @@
   async function restoreDraft(original) {
     const box = dom.editor();
     draft = null;
+    approved = original; // restoring it means wanting to send it like this
     say(null);
     if (box) await dom.replaceDraft(box, original);
   }
@@ -318,7 +381,10 @@
     input.type = 'checkbox';
     input.setAttribute('role', 'switch');
     input.checked = checked;
-    input.addEventListener('change', () => onChange(input.checked));
+    input.addEventListener('change', () => {
+      onChange(input.checked);
+      dom.editor()?.focus(); // so the user can go on typing
+    });
     wrap.append(input, el('span', 'lb-track'), el('span', 'lb-label', label));
     return wrap;
   }
@@ -327,13 +393,28 @@
     const wrap = el('label', 'lb-picker');
     const select = document.createElement('select');
     select.className = 'lb-select';
-    const placeholder = new Option(t('autoDetect'), '');
-    select.append(placeholder, ...state.languages.map((code) => new Option(names.of(code), code)));
-    select.value = state.chat.lang ?? '';
+    // The languages added in the settings, plus this chat's own if it was
+    // detected or has been removed from the settings since.
+    const saved = state.chat.lang ?? '';
+    const codes = state.sendLangs.filter((code) => code !== state.myLang || code === saved);
+    if (saved && !codes.includes(saved)) codes.push(saved);
+    select.append(
+      new Option(state.defaultLang ? t('defaultLanguage', names.of(state.defaultLang)) : t('autoDetect'), ''),
+      ...codes.map((code) => new Option(names.of(code), code)),
+      document.createElement('hr'),
+      new Option(t('addLanguage'), ADD_LANGUAGE),
+    );
+    select.value = saved;
     select.addEventListener('change', () => {
+      if (select.value === ADD_LANGUAGE) {
+        select.value = saved;
+        send({ type: 'openLanguages' });
+        return;
+      }
       state.chat = { ...state.chat, lang: select.value };
       send({ type: 'setChat', chat, patch: { lang: select.value } });
       if (notice?.error) say(null);
+      dom.editor()?.focus();
     });
     wrap.append(el('span', 'lb-prefix', t('sendLanguage')), select, icon('chevron'));
     return wrap;
@@ -371,13 +452,17 @@
         }));
       }
       if (!group || state.chat.group) {
-        row.append(toggle(t('autoTranslate'), state.auto, (value) => send({ type: 'setAuto', value })));
+        const reading = toggle(t('autoTranslate'), state.auto, (value) => send({ type: 'setAuto', value }));
+        const writing = toggle(t('autoSend'), state.autoSend, (value) => send({ type: 'setAutoSend', value }));
+        reading.title = t('autoTranslateHint', names.of(state.myLang));
+        writing.title = t('autoSendHint');
+        row.append(reading, writing);
       }
       const label = t(translatingDraft ? 'translating' : 'translateDraft');
-      const button = iconButton('lb-button', 'translate', label, translateDraft);
+      const button = iconButton('lb-button', 'translate', label, () => translateDraft());
       button.classList.toggle('lb-busy', translatingDraft);
       button.disabled = translatingDraft;
-      button.title = t('shortcut');
+      button.title = `${label} (Alt+T)`;
       row.append(el('span', 'lb-space'), languagePicker(), button);
       rows.push(row);
     }
@@ -388,6 +473,7 @@
       text.title = notice.text;
       if (notice.label) row.append(el('span', 'lb-tag', notice.label));
       row.append(text);
+      if (notice.hint) row.append(el('span', 'lb-tag', notice.hint));
       const { original, copy } = notice;
       if (original) row.append(iconButton('lb-link', 'undo', t('restore'), () => restoreDraft(original)));
       if (copy) row.append(el('button', 'lb-link', t('copy'), () => navigator.clipboard.writeText(copy)));
@@ -419,6 +505,16 @@
     if (bar?.isConnected && dom.footer()) dom.placeBar(bar);
   }));
 
+  // Once the box is empty, the draft was sent or cleared, and what was said
+  // about it no longer applies.
+  function forgetSentDraft() {
+    const box = dom.editor();
+    if (!box || translatingDraft || !(draft || approved) || dom.readDraft(box)) return;
+    draft = null;
+    approved = null;
+    if (notice?.original || notice?.hint) say(null);
+  }
+
   function sync() {
     const footer = dom.footer();
     const title = footer ? dom.chatTitle() : '';
@@ -427,6 +523,7 @@
       state = null;
       notice = null;
       draft = null;
+      approved = null;
       autoPaused = false;
       queue.length = 0;
       entries.clear();
@@ -443,14 +540,10 @@
       resizes.disconnect();
       for (const node of [bar, footer, dom.main()]) resizes.observe(node);
     }
-    if (draft) {
-      // Sent or cleared: the original is no longer useful.
-      const box = dom.editor();
-      if (box && !dom.readDraft(box)) {
-        draft = null;
-        if (notice?.original) notice = null;
-      }
-    }
+    forgetSentDraft();
+    const box = dom.editor();
+    updateTyped(box ? dom.readDraft(box) : '');
+    updateContact();
     renderBar();
     dom.placeBar(bar);
 
@@ -469,6 +562,27 @@
     }, 150);
   });
   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+  function holdBack(e) {
+    if (!chat) return;
+    if (!mustTranslateFirst()) {
+      // Being sent now. Do not wait for sync: the next draft may follow at once.
+      setTimeout(forgetSentDraft, 0);
+      return;
+    }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    translateDraft(true);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    // While an input method is open, Enter confirms the characters.
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    if (dom.editor()?.contains(e.target)) holdBack(e);
+  }, true);
+  document.addEventListener('click', (e) => {
+    if (dom.isSendButton(e.target)) holdBack(e);
+  }, true);
 
   document.addEventListener('keydown', (e) => {
     if (e.code !== 'KeyT' || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !chat) return;

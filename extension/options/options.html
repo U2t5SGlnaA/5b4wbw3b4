@@ -51,16 +51,6 @@
       </fieldset>
 
       <fieldset>
-        <legend data-i18n="optLanguage"></legend>
-        <div class="field">
-          <select id="myLang" aria-describedby="langHint"></select>
-          <p id="langHint" class="hint" data-i18n="optLanguageHint"></p>
-        </div>
-        <label class="check"><input id="useContext" type="checkbox"><span data-i18n="optContext"></span></label>
-        <p class="hint indent" data-i18n="optContextHint"></p>
-      </fieldset>
-
-      <fieldset>
         <legend data-i18n="optPrivacy"></legend>
         <p data-i18n="optPrivacyText"></p>
         <p data-i18n="optPrivacyLocal"></p>
@@ -72,6 +62,30 @@
         <p id="status" class="status" role="status"></p>
       </div>
     </form>
+
+    <h2 data-i18n="optDirections"></h2>
+    <p class="hint under" data-i18n="optSavedAtOnce"></p>
+
+    <fieldset>
+      <legend data-i18n="optReading"></legend>
+      <label class="field"><span data-i18n="optTranslateTo"></span><select id="myLang"></select></label>
+      <label class="check"><input id="auto" type="checkbox"><span data-i18n="optAuto"></span></label>
+      <p class="hint indent" data-i18n="optAutoHint"></p>
+      <label class="check"><input id="useContext" type="checkbox"><span data-i18n="optContext"></span></label>
+      <p class="hint indent" data-i18n="optContextHint"></p>
+    </fieldset>
+
+    <fieldset id="languages">
+      <legend data-i18n="optWriting"></legend>
+      <label class="field"><span data-i18n="optTranslateTo"></span><select id="defaultLang" aria-describedby="defaultHint"></select></label>
+      <p id="defaultHint" class="hint under-field" data-i18n="optDefaultHint"></p>
+      <label class="check"><input id="autoSend" type="checkbox"><span data-i18n="optAuto"></span></label>
+      <p class="hint indent" data-i18n="autoSendHint"></p>
+      <h3 data-i18n="optSendLangs"></h3>
+      <p class="hint under-field" data-i18n="optSendLangsHint"></p>
+      <ul id="sendLangs" class="chips"></ul>
+      <select id="addLang" data-i18n-label="addLanguage"></select>
+    </fieldset>
 
     <footer>
       <button type="button" id="clear" class="secondary" data-i18n="optClear"></button>

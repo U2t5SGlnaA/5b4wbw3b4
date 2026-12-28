@@ -136,6 +136,7 @@ async function eventually(check, what) {
     await options.locator('#modelStatus.good').waitFor();
     await options.fill('#model', 'test-model');
     await options.selectOption('#myLang', 'zh-Hans');
+    await options.waitForTimeout(100);
     await options.click('#save');
     await options.locator('#save:enabled').waitFor();
     assert.equal(api.requests.length, 0);
@@ -152,6 +153,33 @@ async function eventually(check, what) {
     await options.locator('#baseUrl').blur();
     assert.equal(await options.inputValue('#key'), '');
     step("a key is cleared when the provider's address changes");
+
+    // ----- languages offered in chats
+    const listed = () => bar.locator('.lb-select option').evaluateAll((all) => all.map((o) => o.value));
+    await page.bringToFront();
+    await eventually(async () => assert.deepEqual(await listed(), ['', 'en', 'add']), 'default languages');
+    await options.bringToFront();
+    await options.selectOption('#addLang', 'ar');
+    await options.selectOption('#addLang', 'fr');
+    await options.locator('#sendLangs li').first().locator('button').click();
+    await options.reload();
+    assert.equal(await options.locator('#sendLangs li').count(), 2);
+    await options.locator('#languages').scrollIntoViewIfNeeded();
+    await options.setViewportSize({ width: 900, height: 900 });
+    await shot(options, 'options-languages');
+    await options.selectOption('#defaultLang', 'fr');
+    await page.bringToFront();
+    await eventually(async () => assert.match(await bar.locator('.lb-select option').first().textContent(), /法语.*默认/), 'default language');
+    await options.selectOption('#defaultLang', '');
+    await eventually(async () => assert.deepEqual(await listed(), ['', 'ar', 'fr', 'add']), 'chosen languages');
+    step('a chat lists only the languages added in the settings, without a refresh');
+    const opening = context.waitForEvent('page');
+    await bar.locator('.lb-select').selectOption('add');
+    const languages = await opening;
+    await languages.waitForFunction(() => document.activeElement?.id === 'addLang');
+    await languages.close();
+    assert.equal(await bar.locator('.lb-select').inputValue(), '');
+    step('“add a language” opens that part of the settings');
 
     // ----- received messages
     await page.bringToFront();
@@ -188,11 +216,11 @@ async function eventually(check, what) {
     await eventually(async () => assert.equal(await msg(1).textContent(), '你好，我的订单什么时候到？'), 'click to translate');
     step('click translates one message');
 
-    await bar.locator('.lb-toggle').click();
+    await bar.locator('.lb-toggle').first().click();
     await eventually(async () => assert.equal(await msg(3).textContent(), '可以发一张产品照片给我吗？😀'), 'auto translate');
-    assert.deepEqual(api.requests.map((r) => r.text), ['Hola, ¿cuándo llega mi pedido?', '¿Me puedes mandar una foto del producto? 😀']);
-    assert.equal(await msg(2).getAttribute('data-status'), 'idle');
-    step('auto-translate handles received messages only, leaves out the quoted reply, keeps emoji');
+    await eventually(async () => assert.equal(await msg(2).getAttribute('data-status'), 'done'), 'own message');
+    assert.deepEqual(api.requests.map((r) => r.text), ['Hola, ¿cuándo llega mi pedido?', '¿Me puedes mandar una foto del producto? 😀', 'Déjame revisar']);
+    step('auto-translate handles both sides, leaves out the quoted reply, keeps emoji');
 
     await page.evaluate(() => {
       const el = document.querySelector('#scroll');
@@ -203,7 +231,7 @@ async function eventually(check, what) {
     });
     await msg(6).waitFor({ state: 'attached' });
     await page.waitForTimeout(600);
-    assert.equal(api.requests.length, 2);
+    assert.equal(api.requests.length, 3);
     await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 1e6; });
     await eventually(async () => assert.equal(await msg(6).textContent(), '明天我和老板谈价格'), 'after scrolling');
     step('messages off screen wait until they are scrolled into view');
@@ -225,6 +253,7 @@ async function eventually(check, what) {
     await eventually(async () => assert.equal(await page.evaluate(() => window.draftText()), spanish), 'draft replaced');
     assert.deepEqual(await page.evaluate(() => window.sent), []);
     assert.equal(await bar.locator('select').inputValue(), 'es');
+    assert.deepEqual(await listed(), ['', 'ar', 'fr', 'es', 'add']); // detected, so listed in this chat
     await bar.locator('.lb-notice').waitFor();
     await checkPlace('with a two-line draft');
     await page.waitForTimeout(300);
@@ -280,6 +309,78 @@ async function eventually(check, what) {
     await page.evaluate(() => window.removeEventListener('paste', window.blockPaste, true));
     step('if that is not possible either, the draft stays and the translation can be copied');
 
+    // ----- automatic translation of what is sent
+    const draftIs = (text, what) => eventually(async () => assert.equal(await page.evaluate(() => window.draftText()), text), what);
+    const sentNow = () => page.evaluate(() => window.sent.splice(0));
+    await box.press('ControlOrMeta+a');
+    await page.keyboard.press('Backspace');
+    await sentNow();
+    await bar.locator('.lb-toggle').nth(1).click();
+    await eventually(async () => assert.equal(await bar.locator('.lb-toggle input').nth(1).isChecked(), true), 'auto send on');
+    await page.keyboard.insertText('谢谢');
+    await box.press('Enter');
+    await draftIs('¡Gracias!', 'Enter translates');
+    assert.deepEqual(await sentNow(), []);
+    await bar.locator('.lb-notice').waitFor();
+    await shot(page, 'chat-autosend');
+    await box.press('Enter');
+    assert.deepEqual(await sentNow(), ['¡Gracias!']);
+    step('first Enter translates, second Enter sends');
+
+    api.requests.length = 0;
+    await page.evaluate(() => {
+      window.addMessage({ id: '3A07', out: true, sender: 'Me', text: '¡Gracias!' });
+      document.querySelector('#scroll').scrollTop = 1e6;
+    });
+    await eventually(async () => assert.equal(await msg(7).textContent(), '谢谢'), 'original under the sent message');
+    assert.equal(api.requests.length, 0);
+    step('the sent message shows the original, without another request');
+
+    await page.keyboard.insertText('谢谢');
+    await page.locator('.composer > button').click();
+    await draftIs('¡Gracias!', 'send button');
+    await box.press('End');
+    await page.keyboard.insertText(' Hasta mañana, amigo mío');
+    await box.press('Enter');
+    assert.deepEqual(await sentNow(), ['¡Gracias! Hasta mañana, amigo mío']);
+    step('the send button works the same; a corrected translation is not translated again');
+
+    await page.keyboard.insertText('Muchas gracias por todo, hablamos mañana');
+    await box.press('Enter');
+    assert.deepEqual(await sentNow(), ['Muchas gracias por todo, hablamos mañana']);
+    step("text already in the contact's language is sent straight away");
+
+    api.status = 401;
+    await page.keyboard.insertText('没有翻译');
+    await box.press('Enter');
+    await bar.locator('.lb-error').waitFor();
+    assert.deepEqual(await sentNow(), []);
+    await box.press('Enter');
+    assert.deepEqual(await sentNow(), ['没有翻译']);
+    api.status = 200;
+    step('if translating fails, nothing is sent until Enter is pressed again');
+
+    await box.evaluate((node) => node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true })));
+    assert.equal(await box.evaluate((node) => {
+      let held = false;
+      const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, isComposing: true });
+      node.addEventListener('keydown', (e) => { held = !e.defaultPrevented; e.stopImmediatePropagation(); }, { once: true, capture: true });
+      node.dispatchEvent(event);
+      return held;
+    }), true);
+    step('Enter inside an input method is left alone');
+
+    await page.evaluate(() => window.openChat('Li', [{ id: '3AC1', sender: 'Li', text: '你好，请问什么时候发货？' }]));
+    await eventually(async () => assert.equal(await bar.locator('.lb-toggle input').count(), 2), 'Li');
+    await page.waitForTimeout(300);
+    await box.click();
+    await page.keyboard.insertText('明天');
+    await box.press('Enter');
+    assert.deepEqual(await sentNow(), ['明天']);
+    step('a contact who writes in your own language gets your text as it is');
+    await bar.locator('.lb-toggle').nth(1).click();
+    await eventually(async () => assert.equal(await bar.locator('.lb-toggle input').nth(1).isChecked(), false), 'auto send off');
+
     // ----- chats
     api.requests.length = 0;
     await page.evaluate(() => window.openChat('Proveedores', [
@@ -291,17 +392,22 @@ async function eventually(check, what) {
     assert.equal(await page.locator('.lb-msg').count(), 0);
     assert.equal(api.requests.length, 0);
     assert.equal(await bar.locator('select').inputValue(), '');
+    assert.deepEqual(await listed(), ['', 'ar', 'fr', 'add']);
+    await bar.locator('select').selectOption('ar');
     step('groups are off by default even with auto-translate on');
-    await bar.locator('.lb-toggle').click();
+    await bar.locator('.lb-toggle').first().click();
     await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'group on');
     step('a group can be switched on');
 
     api.requests.length = 0;
     await page.evaluate((list) => window.openChat('Maria', list), MARIA);
-    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'back to Maria');
+    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 3), 'back to Maria');
     assert.equal(await bar.locator('select').inputValue(), 'es');
     assert.equal(api.requests.length, 0);
     step('contact language is remembered; repeated messages come from the cache');
+    await page.evaluate(() => window.openChat('Proveedores', [{ id: '3EB01', sender: 'Luis', text: 'Hola' }]));
+    await eventually(async () => assert.equal(await bar.locator('select').inputValue(), 'ar'), 'language per chat');
+    step('each chat keeps its own language');
 
     await page.evaluate((list) => window.openChat('Maria', list, 'stacked'), MARIA);
     await page.waitForTimeout(300);
@@ -312,24 +418,24 @@ async function eventually(check, what) {
     await shot(page, 'chat-narrow');
     await page.setViewportSize({ width: 900, height: 640 });
     await page.evaluate((list) => window.openChat('+34 600 000 000', list.map((m) => ({ ...m, sender: m.out ? 'Me' : '~Maria' }))), MARIA);
-    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'unsaved contact');
+    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 3), 'unsaved contact');
     step('a contact who is not in the address book is not taken for a group');
     await page.evaluate((list) => window.openChat('Maria', list), MARIA);
-    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'Maria again');
+    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 3), 'Maria again');
 
     await page.evaluate((list) => window.openChat('Maria', list, 'floating veiled'), MARIA);
     await page.evaluate(() => document.querySelector('#main').classList.add('veiled'));
     const usable = async () => {
-      const toggle = bar.locator('.lb-toggle input');
+      const toggle = bar.locator('.lb-toggle input').first();
       const was = await toggle.isChecked();
-      await bar.locator('.lb-toggle').click();
+      await bar.locator('.lb-toggle').first().click();
       await eventually(async () => assert.equal(await toggle.isChecked(), !was), 'switch');
-      await bar.locator('.lb-toggle').click();
+      await bar.locator('.lb-toggle').first().click();
       await eventually(async () => assert.equal(await toggle.isChecked(), was), 'switch back');
       await bar.locator('.lb-select').click({ trial: true });
       await bar.locator('.lb-button').click({ trial: true });
     };
-    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'veiled');
+    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 3), 'veiled');
     await usable();
     await checkPlace('veiled');
     step('invisible layers do not block the controls');
@@ -349,10 +455,11 @@ async function eventually(check, what) {
       document.querySelector('#main').remove();
       window.openChat('Maria', list);
     }, MARIA);
-    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'Maria once more');
+    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 3), 'Maria once more');
     await usable();
 
     // ----- errors
+    api.requests.length = 0;
     api.status = 401;
     await page.evaluate(() => {
       for (let i = 10; i < 16; i += 1) window.addMessage({ id: `3A0${i}`, sender: 'Maria', text: `Necesito saber el precio número ${i}` });

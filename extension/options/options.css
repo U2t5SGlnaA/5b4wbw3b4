@@ -49,6 +49,35 @@ legend + * { clear: both; }
 .field { display: block; margin-bottom: 16px; }
 .field > span, .field > label { display: block; margin-bottom: 4px; font-size: 14px; }
 .inline { display: flex; gap: 8px; }
+#languages:target { border-color: var(--accent); }
+h2 { margin: 0 0 2px; font-size: 18px; }
+h3 { margin: 22px 0 4px; font-size: 14px; font-weight: 500; }
+.hint.under { margin: 0 0 14px; }
+.hint.under-field { margin: 0 0 14px; }
+.field + .under-field { margin-top: -10px; }
+.indent + .check { margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.chips:empty { display: none; }
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 4px 3px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.chips button {
+  width: 28px;
+  height: 28px;
+  margin-inline-start: 4px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+.chips button:hover { background: var(--line); color: var(--text); }
 .check { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
 input, select, button { font: inherit; }
 input[type="checkbox"], input[type="radio"] { margin: 0; accent-color: var(--accent); }
