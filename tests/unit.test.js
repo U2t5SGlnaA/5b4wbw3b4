@@ -142,3 +142,21 @@ test('every locale has the same messages, and all used keys exist', () => {
   const engines = readFileSync(new URL('lib/engines.js', root), 'utf8') + readFileSync(new URL('background/service-worker.js', root), 'utf8');
   for (const [, c] of engines.matchAll(/TranslateError\('(\w+)'/g)) assert.ok(keys.includes(`err_${c}`), c);
 });
+
+test('store texts follow the keyword rules of the Chrome Web Store', () => {
+  const root = new URL('..', import.meta.url);
+  const listing = readFileSync(new URL('store/LISTING.md', root), 'utf8');
+  const descriptions = [...listing.matchAll(/```text\n([\s\S]*?)```/g)].slice(0, 2).map((m) => m[1]);
+  const summaries = ['en', 'zh_CN'].map((l) => JSON.parse(readFileSync(new URL(`extension/_locales/${l}/messages.json`, root), 'utf8')).extDescription.message);
+  for (const summary of summaries) {
+    assert.ok(summary.length <= 132);
+    assert.ok(listing.includes(summary), 'the listing shows the same summary');
+  }
+  for (const text of [...descriptions, ...summaries]) {
+    assert.doesNotMatch(text, /DeepL|OpenAI|GPT|DeepSeek|Qwen|通义|OpenRouter|Claude|Gemini/i);
+    for (const word of ['WhatsApp', '翻译', '译文', '语言', '消息', '聊天', 'translat', 'language', 'message', 'chat', 'API', 'key']) {
+      const count = text.toLowerCase().split(word.toLowerCase()).length - 1;
+      assert.ok(count < 5, `"${word}" appears ${count} times`);
+    }
+  }
+});

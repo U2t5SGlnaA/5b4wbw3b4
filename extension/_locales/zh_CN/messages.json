@@ -3,7 +3,7 @@
     "message": "SkyChat AI翻译"
   },
   "extDescription": {
-    "message": "用你自己的 DeepL 或大模型 API key 翻译 WhatsApp 网页版聊天。非官方插件，与 WhatsApp、Meta 无关。"
+    "message": "用你自己的 API key 翻译 WhatsApp 网页版聊天。非官方插件，与 WhatsApp、Meta 无关。"
   },
   "actionTitle": {
     "message": "SkyChat 设置"

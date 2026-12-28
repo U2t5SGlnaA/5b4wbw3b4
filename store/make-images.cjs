@@ -38,7 +38,7 @@ async function tiles() {
 const zh = (process.env.UI_LANG ?? 'zh-CN').startsWith('zh');
 const L = zh ? {
   dir: 'zh', myLang: 'zh-Hans', langs: ['es', 'ar', 'en'],
-  titles: ['外语消息，直接看懂', '用中文写，发出去是对方的语言', '每个对话记住自己的语言', '用你自己的 AI 或 DeepL key', '收和发，分开设置'],
+  titles: ['外语消息，直接看懂', '用中文写，发出去是对方的语言', '每个对话记住自己的语言', '用你自己的 API key', '收和发，分开设置'],
   subs: ['译文就在原文下面，自动翻译或点一下再翻', '第一次按 Enter 翻译，检查后再按一次发送', '常用语言在设置里添加，聊天里随手切换', '请求直接发给你选的服务，中间没有别的服务器', '翻译成什么语言、要不要自动，都由你决定'],
   draft: '样品今天寄出，单号稍后发你', draftOut: 'Las muestras salen hoy; en breve te paso el número de seguimiento.',
   t: {
@@ -52,7 +52,7 @@ const L = zh ? {
   },
 } : {
   dir: 'en', myLang: 'en', langs: ['es', 'ar', 'fr'],
-  titles: ['Read every message in your language', 'Write in yours, send in theirs', 'Each chat keeps its own language', 'Bring your own AI or DeepL key', 'Reading and writing, set separately'],
+  titles: ['Read every message in your language', 'Write in yours, send in theirs', 'Each chat keeps its own language', 'Bring your own API key', 'Reading and writing, set separately'],
   subs: ['The translation sits right under the original, automatic or on click', 'Enter translates your text. Check it, then press Enter again to send', 'Add the languages you use, then switch between them in the chat', 'Requests go straight to the service you choose, with no server in between', 'You decide which language to use and what happens automatically'],
   draft: 'The samples ship today, I will send you the tracking number soon', draftOut: 'Las muestras salen hoy; en breve te paso el número de seguimiento.',
   t: {

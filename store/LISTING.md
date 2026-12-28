@@ -14,75 +14,67 @@
 
 | 语言 | 名称 | 简短说明 |
 |---|---|---|
-| 中文 | SkyChat AI翻译 | 用你自己的 DeepL 或大模型 API key 翻译 WhatsApp 网页版聊天。非官方插件，与 WhatsApp、Meta 无关。 |
-| 英文 | SkyChat AI Translator | Translate chats on WhatsApp Web with your own DeepL or AI model API key. Unofficial, not affiliated with WhatsApp or Meta. |
+| 中文 | SkyChat AI翻译 | 用你自己的 API key 翻译 WhatsApp 网页版聊天。非官方插件，与 WhatsApp、Meta 无关。 |
+| 英文 | SkyChat AI Translator | Translate chats on WhatsApp Web with your own API key. Unofficial, not affiliated with WhatsApp or Meta. |
 
 **详细说明 · 中文（简体）**
 
 ```text
-在 WhatsApp 网页版里直接看懂外语消息，用自己的语言写，发出去是对方的语言。
+外语消息直接看懂；你用中文写，对方看到的是他们的语言。
 
 看消息
-• 译文显示在原文下面，原文保留
-• 点一下翻译，或打开自动翻译
-• 自动翻译只处理屏幕上看得到的消息，译文缓存在本机，减少重复收费
+• 译文显示在原文下面，原文保留不动
+• 可以点一下再翻译，也可以让它自动进行
+• 只处理屏幕上看得到的内容，结果缓存在本机，减少重复花费
 
 写消息
-• 写好后按 Enter，内容换成对方的语言；检查后再按一次才会发送
-• 随时可以恢复原文
-• 插件不会替你发送消息
+• 写好后按 Enter，草稿换成对方使用的语言；检查后再按一次才会发送
+• 不满意可以一键恢复原稿
+• 插件不会替你发送任何内容
 
-语言
-• 在设置里添加常用语言，每个对话记住自己的语言
-• 也可以自动跟随对方使用的语言
+设置
+• 添加你常用的几种语言，每个对话会记住各自的选择
 • 群聊默认关闭，需要时单独打开
 
-需要自备 API key
-• DeepL API
-• OpenAI、DeepSeek、通义千问、OpenRouter 等兼容 OpenAI 接口的服务，或本机运行的模型
-• Claude
-翻译费用由你选择的服务收取。插件免费，没有账号，也没有广告。
+使用前要准备
+插件免费，没有账号，也没有广告，但需要你自己在第三方服务申请 API key，费用由该服务收取。支持哪些服务，可以在设置页查看。也可以连接在自己电脑上运行的模型。
 
 隐私
-• 要翻译的文字从浏览器直接发给你选择的服务，开发者没有服务器，收不到你的聊天内容
+• 文字从浏览器直接发给你选择的服务，开发者没有服务器，收不到你的聊天内容
 • 在你同意数据说明之前，不会发送任何内容
-• API key、设置和译文只保存在你的浏览器里
+• 设置和 key 只保存在你的浏览器里
 
-这是非官方插件，与 WhatsApp、Meta 没有关联，也未获得其认可。WhatsApp 是其权利人的商标。
+非官方插件，与 WhatsApp 及 Meta 没有关联。
 ```
 
 **详细说明 · English**
 
 ```text
-Read foreign-language messages on WhatsApp Web in your own language, and reply in theirs.
+Understand what people write to you, and answer in the language they use.
 
 Reading
-• The translation appears under the original, which stays in place
-• Translate a message with one click, or turn on automatic translation
-• Automatic translation only covers messages on your screen, and translations are cached to avoid paying for the same message again
+• The translation appears right under the original, which stays in place
+• Click when you need it, or let it happen automatically
+• Only covers what is on your screen, and keeps results on your computer so you pay less often
 
 Writing
-• Press Enter to turn your text into your contact's language. Check it, then press Enter again to send
-• Restore your original text at any time
-• The extension never sends a message for you
+• Press Enter and your draft changes into your contact's language. Check it, then press Enter again to send
+• Go back to your original text with one click
+• The extension never sends anything for you
 
-Languages
-• Add the languages you use in the settings. Each chat remembers its own
-• Or follow the language your contact writes in
+Settings
+• Add the languages you use. Each chat remembers its own choice
 • Groups are off until you turn them on
 
-You need your own API key
-• DeepL API
-• OpenAI, DeepSeek, Qwen, OpenRouter and other services with an OpenAI-compatible API, or a model running on your computer
-• Claude
-The service you choose charges you for translations. The extension is free, with no account and no ads.
+What you need
+The extension is free, with no account and no ads. You bring your own API key from a third-party service, which charges you for what you use. The settings page shows the supported services. You can also connect a model running on your own computer.
 
 Privacy
-• Text to translate goes straight from your browser to the service you choose. The developer has no server and never receives your chats
+• Text goes straight from your browser to the service you choose. The developer has no server and never receives your chats
 • Nothing is sent before you agree to the data notice
-• Your API key, settings and translations stay in your browser
+• Your settings and key are stored only in your browser
 
-This is an unofficial extension. It is not affiliated with or endorsed by WhatsApp or Meta. WhatsApp is a trademark of its owner.
+Unofficial extension, not affiliated with WhatsApp or Meta.
 ```
 
 | 字段 | 填写 |
@@ -174,6 +166,7 @@ In groups, first turn on "Translate this chat".
 
 ## 可能影响审核的地方
 
+- **关键词**：1.0.0 因说明里列了多个服务商名字被拒（Yellow Argon）。商店的[规则](https://developer.chrome.com/docs/webstore/program-policies/spam-faq)是品牌最多列 5 个、同一个词最好少于 5 次。改说明后运行 `npm test`，它会检查这两点。
 - **审核时间**：官方说多数几天内完成，最长可能几周。新开发者、新插件和较宽的主机权限都会让审核更仔细。
 - **可选主机权限 `https://*/*`**：为“自定义接口地址”保留，理由已写在上面。如果因此被拒，可以去掉自定义地址，只列出内置的几家服务。
 - **商标**：名称和图标都没有使用 WhatsApp 的名字或标志，说明里只在描述用途时提到。

@@ -3,7 +3,7 @@
     "message": "SkyChat AI Translator"
   },
   "extDescription": {
-    "message": "Translate chats on WhatsApp Web with your own DeepL or AI model API key. Unofficial, not affiliated with WhatsApp or Meta."
+    "message": "Translate chats on WhatsApp Web with your own API key. Unofficial, not affiliated with WhatsApp or Meta."
   },
   "actionTitle": {
     "message": "SkyChat settings"
