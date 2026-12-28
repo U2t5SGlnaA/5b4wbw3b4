@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "SkyWA AI Translator"
+    "message": "SkyChat AI Translator"
   },
   "extDescription": {
     "message": "Translate chats on WhatsApp Web with your own DeepL or AI model API key. Unofficial, not affiliated with WhatsApp or Meta."
   },
   "actionTitle": {
-    "message": "SkyWA settings"
+    "message": "SkyChat settings"
   },
   "translate": {
     "message": "Translate"
@@ -33,7 +33,7 @@
     "message": "Translate draft"
   },
   "notSetUp": {
-    "message": "SkyWA is not set up yet."
+    "message": "SkyChat is not set up yet."
   },
   "setUp": {
     "message": "Set up"
@@ -124,13 +124,13 @@
     "message": "This message is too long to translate."
   },
   "err_reload": {
-    "message": "SkyWA was updated. Refresh this page."
+    "message": "SkyChat was updated. Refresh this page."
   },
   "err_unknown": {
     "message": "Something went wrong."
   },
   "optTitle": {
-    "message": "SkyWA settings"
+    "message": "SkyChat settings"
   },
   "optIntro": {
     "message": "Uses your own API key and sends requests straight to the service you choose. There is no server in between."

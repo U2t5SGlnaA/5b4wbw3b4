@@ -19,7 +19,7 @@ const DICTIONARY = {
   '你好，今天已经发货了\n大概三天到 😀': 'Hola, ya lo enviamos hoy\nLlega en unos tres días 😀',
 };
 
-const api = { requests: [], status: 200, delay: 0 };
+const api = { requests: [], status: 200, delay: 0, dictionary: DICTIONARY };
 const server = http.createServer(async (req, res) => {
   let body = '';
   for await (const chunk of req) body += chunk;
@@ -61,7 +61,7 @@ async function run(suite) {
   const base = `http://127.0.0.1:${server.address().port}/v1`;
 
   // The permission question cannot be answered by a test, so grant it up front.
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'skywa-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'skychat-'));
   const ext = path.join(tmp, 'extension');
   fs.cpSync(path.join(ROOT, 'extension'), ext, { recursive: true });
   const manifest = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json')));

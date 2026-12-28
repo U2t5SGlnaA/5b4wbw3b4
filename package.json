@@ -1,12 +1,13 @@
 {
-  "name": "skywa",
-  "version": "0.4.0",
+  "name": "skychat",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/unit.test.js",
     "test:e2e": "node tests/e2e.cjs && node tests/e2e-safety.cjs",
-    "zip": "mkdir -p dist && cd extension && zip -qr ../dist/skywa.zip . -x icons/icon.svg"
+    "images": "node store/make-images.cjs",
+    "zip": "mkdir -p dist && cd extension && zip -qr ../dist/skychat.zip . -x icons/icon.svg"
   },
   "devDependencies": {
     "@lexical/history": "^0.54.0",
