@@ -317,6 +317,41 @@ async function eventually(check, what) {
     await page.evaluate((list) => window.openChat('Maria', list), MARIA);
     await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'Maria again');
 
+    await page.evaluate((list) => window.openChat('Maria', list, 'floating veiled'), MARIA);
+    await page.evaluate(() => document.querySelector('#main').classList.add('veiled'));
+    const usable = async () => {
+      const toggle = bar.locator('.lb-toggle input');
+      const was = await toggle.isChecked();
+      await bar.locator('.lb-toggle').click();
+      await eventually(async () => assert.equal(await toggle.isChecked(), !was), 'switch');
+      await bar.locator('.lb-toggle').click();
+      await eventually(async () => assert.equal(await toggle.isChecked(), was), 'switch back');
+      await bar.locator('.lb-select').click({ trial: true });
+      await bar.locator('.lb-button').click({ trial: true });
+    };
+    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'veiled');
+    await usable();
+    await checkPlace('veiled');
+    step('invisible layers do not block the controls');
+    await page.evaluate(() => {
+      const menu = document.createElement('div');
+      menu.id = 'menu';
+      document.querySelector('#main').append(menu);
+      window.addMessage({ id: '3A20', sender: 'Maria', text: '好' });
+    });
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => {
+      const r = document.querySelector('.lb-toggle').getBoundingClientRect();
+      return document.elementFromPoint(r.x + 10, r.y + 5).id;
+    }), 'menu');
+    step('an open menu still covers the bar');
+    await page.evaluate((list) => {
+      document.querySelector('#main').remove();
+      window.openChat('Maria', list);
+    }, MARIA);
+    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'Maria once more');
+    await usable();
+
     // ----- errors
     api.status = 401;
     await page.evaluate(() => {

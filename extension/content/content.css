@@ -90,7 +90,8 @@
 /* ---- above the message box; whatsapp-dom.js sets left, right and bottom */
 .lb-bar {
   position: absolute;
-  z-index: 1;
+  z-index: 1; /* raised by whatsapp-dom.js when something invisible is in front */
+  pointer-events: auto;
   box-sizing: border-box;
   padding: 6px;
   border-radius: 20px;

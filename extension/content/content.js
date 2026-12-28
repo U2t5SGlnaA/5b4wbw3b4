@@ -339,6 +339,16 @@
     return wrap;
   }
 
+  function createBar() {
+    const node = el('div', 'lb-bar');
+    // Keep WhatsApp from reacting to these, for example by moving the focus to
+    // the message box while the language list is open.
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'keydown', 'keypress', 'keyup']) {
+      node.addEventListener(type, (e) => e.stopPropagation());
+    }
+    return node;
+  }
+
   function renderBar() {
     if (!bar) return;
     const openOptions = () => send({ type: 'openOptions' });
@@ -427,7 +437,7 @@
     }
     if (!chat) return;
 
-    bar ??= el('div', 'lb-bar');
+    bar ??= createBar();
     if (footer !== watchedFooter) {
       watchedFooter = footer;
       resizes.disconnect();

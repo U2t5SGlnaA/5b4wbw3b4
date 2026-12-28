@@ -9,7 +9,7 @@
   body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #111b21; }
   body.dark { color: #e9edef; background: #0b141a; }
   select { appearance: none; } /* WhatsApp resets this too */
-  #main { display: flex; flex-direction: column; height: 100vh; background: #f5f1eb; }
+  #main { position: relative; display: flex; flex-direction: column; height: 100vh; background: #f5f1eb; }
   .dark #main { background: #161717; }
   header { padding: 10px 16px; background: #fff; }
   .dark header { background: #161717; }
@@ -31,6 +31,15 @@
   .dark .floating .composer { background: #242626; }
   .floating .composer > button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #1daa61; }
   #down { position: absolute; right: 16px; bottom: 82px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff; }
+
+  /* Invisible layers over the area above the message box. */
+  .floating footer { z-index: 3; background-image: linear-gradient(transparent, #0001); }
+  .floating footer::before { content: ""; position: absolute; inset: -90px 0 0; }
+  .floating .composer { position: relative; }
+  #veil { display: none; position: absolute; inset: auto 0 0; height: 170px; z-index: 5; background: #fff; opacity: 0; }
+  .veiled #veil { display: block; }
+  .veiled .chat { isolation: isolate; }
+  #menu { position: absolute; left: 10px; bottom: 60px; width: 200px; height: 160px; z-index: 50; background: #fff; }
 
   /* Older layout: header, list and message box stacked. */
   .stacked { display: flex; flex-direction: column; min-height: 0; }
@@ -70,7 +79,7 @@ window.addMessage = (m) => document.querySelector('#scroll').append(message(m));
 window.openChat = (title, list, layout = 'floating') => {
   document.querySelector('#app').innerHTML = `<div id="main"><header><span dir="auto">${title}</span><br><span dir="auto">online</span></header>
     <div class="chat ${layout}"><div><div id="scroll"></div><button id="down">↓</button></div>
-    <footer><div class="composer"><div id="box" contenteditable="true" role="textbox" data-lexical-editor="true" aria-label="Type a message"></div><button></button></div></footer></div></div>`;
+    <footer><div class="composer"><div id="box" contenteditable="true" role="textbox" data-lexical-editor="true" aria-label="Type a message"></div><button></button></div></footer></div><div id="veil"></div></div>`;
   list.forEach(window.addMessage);
   editor = createEditor({ namespace: 'x', onError: (e) => { throw e; } });
   editor.setRootElement(document.querySelector('#box'));

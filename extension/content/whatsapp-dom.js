@@ -163,7 +163,7 @@ globalThis.WhatsAppDom = (() => {
   function liftButtons(bar) {
     const list = scroller();
     const area = bar.getBoundingClientRect();
-    for (const button of bar.parentElement.querySelectorAll('button, [role="button"]')) {
+    for (const button of main().querySelectorAll('button, [role="button"]')) {
       if (bar.contains(button) || list?.contains(button) || footer()?.contains(button)) continue;
       if (button.parentElement.closest('button, [role="button"]')) continue;
       const box = button.getBoundingClientRect();
@@ -178,20 +178,66 @@ globalThis.WhatsAppDom = (() => {
     }
   }
 
-  // Puts the bar right above the message box, whatever the page's layout is.
-  function placeBar(bar) {
-    const box = composer();
-    if (!box) return;
-    if (bar.parentElement !== footer().parentElement) footer().before(bar);
+  const isPainted = (el) => {
+    if (!el.checkVisibility({ opacityProperty: true })) return false;
+    const { backgroundColor, backgroundImage } = getComputedStyle(el);
+    return !/^(transparent|rgba\(.*, 0\))$/.test(backgroundColor) || backgroundImage !== 'none'
+      || /^(img|svg|canvas|video)$/i.test(el.tagName);
+  };
+
+  // WhatsApp lays invisible elements over the area above the message box. They
+  // would swallow every click on the bar, so move the bar in front of them.
+  // Anything that can be seen there, such as an open menu, stays on top.
+  function bringToFront(bar) {
+    for (let tries = 0; tries < 4; tries += 1) {
+      const { left, top, width, height } = bar.getBoundingClientRect();
+      const covers = [];
+      for (const part of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+        const stack = document.elementsFromPoint(left + width * part, top + height / 2);
+        const depth = stack.findIndex((el) => bar.contains(el));
+        if (depth > 0) covers.push(...stack.slice(0, depth));
+      }
+      // The message box's own frame is never a menu, even with a background.
+      const box = composer();
+      if (!covers.length || covers.some((el) => isPainted(el) && !el.contains(box))) return;
+
+      let home = bar.parentElement;
+      while (!home.contains(covers[0])) home = home.parentElement;
+      let level = Number(getComputedStyle(bar).zIndex) || 0;
+      for (let el = covers[0]; el !== home; el = el.parentElement) {
+        level = Math.max(level, Number(getComputedStyle(el).zIndex) || 0);
+      }
+      if (home !== bar.parentElement) {
+        home.append(bar);
+        moveTo(bar, box);
+      }
+      bar.style.zIndex = level + 1;
+    }
+  }
+
+  function moveTo(bar, box) {
     const target = box.getBoundingClientRect();
     const frame = (bar.offsetParent ?? document.body).getBoundingClientRect();
     const inset = parseFloat(getComputedStyle(box).borderTopLeftRadius) ? 0 : GAP;
     bar.style.left = `${target.left - frame.left + inset}px`;
     bar.style.right = `${frame.right - target.right + inset}px`;
     bar.style.bottom = `${frame.bottom - target.top + GAP}px`;
+  }
+
+  // Puts the bar right above the message box, whatever the page's layout is.
+  function placeBar(bar) {
+    const box = composer();
+    if (!box) return;
+    if (!bar.isConnected || !bar.parentElement.contains(footer())) {
+      bar.style.zIndex = '';
+      footer().before(bar);
+    }
+    moveTo(bar, box);
     const height = Math.ceil(bar.getBoundingClientRect().height);
     reserve(height && neededSpace(bar));
-    if (height) liftButtons(bar);
+    if (!height) return;
+    liftButtons(bar);
+    bringToFront(bar);
   }
 
   // Not innerText: it reports two line breaks between paragraphs.
