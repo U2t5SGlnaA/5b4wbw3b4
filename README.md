@@ -1,4 +1,4 @@
-# LingoBubble 聊天翻译
+# SkyWA AI翻译
 
 翻译 WhatsApp 网页版聊天的 Chrome 扩展（Manifest V3）。用户填写自己的 API key，请求直接发给所选的翻译服务，没有后端。
 
@@ -12,7 +12,9 @@
 - 在设置里添加常用语言，聊天中只列出这些；每个聊天记住自己的发送语言；群聊默认关闭，可单独打开
 - 翻译服务：OpenAI 兼容接口（OpenAI、DeepSeek、通义千问、OpenRouter、自定义）、Claude、DeepL
 - 译文缓存在本机，最多 5000 条，保留 30 天
-- 界面：中文、英文
+- 界面：中文、英文（英文界面下名称显示为 SkyWA AI Translator）
+
+已知限制：草稿里的 @提及翻译后会变成普通文字；语音和图片不翻译；同名的两个聊天共用一份设置。
 
 ## 安装
 
@@ -40,7 +42,7 @@ API key 只有后台和设置页能读取，注入 WhatsApp 页面的脚本读�
 npm install
 npm test          # 翻译服务、设置、语言文件
 npm run test:e2e  # 在 Chromium 中运行插件，需要另外安装 Playwright
-npm run zip       # 生成 dist/lingobubble.zip，用于上传商店
+npm run zip       # 生成 dist/skywa.zip，用于上传商店
 ```
 
 浏览器测试使用模拟的 WhatsApp 页面（`tests/fixture.html`），输入框是真实的 Lexical 编辑器。它不能发现 WhatsApp 的改版，发布前需要在真实页面上检查。

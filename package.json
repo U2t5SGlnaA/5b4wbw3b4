@@ -1,12 +1,12 @@
 {
-  "name": "lingobubble",
-  "version": "0.3.0",
+  "name": "skywa",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test tests/unit.test.js",
-    "test:e2e": "node tests/e2e.cjs",
-    "zip": "mkdir -p dist && cd extension && zip -qr ../dist/lingobubble.zip . -x icons/icon.svg"
+    "test:e2e": "node tests/e2e.cjs && node tests/e2e-safety.cjs",
+    "zip": "mkdir -p dist && cd extension && zip -qr ../dist/skywa.zip . -x icons/icon.svg"
   },
   "devDependencies": {
     "@lexical/history": "^0.54.0",

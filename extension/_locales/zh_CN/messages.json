@@ -1,12 +1,12 @@
 {
   "extName": {
-    "message": "LingoBubble 聊天翻译"
+    "message": "SkyWA AI翻译"
   },
   "extDescription": {
     "message": "用你自己的 DeepL 或大模型 API key 翻译 WhatsApp 网页版聊天。非官方插件，与 WhatsApp、Meta 无关。"
   },
   "actionTitle": {
-    "message": "LingoBubble 设置"
+    "message": "SkyWA 设置"
   },
   "translate": {
     "message": "翻译"
@@ -33,7 +33,7 @@
     "message": "翻译草稿"
   },
   "notSetUp": {
-    "message": "LingoBubble 还没设置好。"
+    "message": "SkyWA 还没设置好。"
   },
   "setUp": {
     "message": "去设置"
@@ -124,13 +124,13 @@
     "message": "这条消息太长，无法翻译。"
   },
   "err_reload": {
-    "message": "LingoBubble 已更新，请刷新页面。"
+    "message": "SkyWA 已更新，请刷新页面。"
   },
   "err_unknown": {
     "message": "出错了。"
   },
   "optTitle": {
-    "message": "LingoBubble 设置"
+    "message": "SkyWA 设置"
   },
   "optIntro": {
     "message": "使用你自己的 API key，请求直接发给你选择的服务，中间没有其他服务器。"
@@ -317,5 +317,8 @@
   },
   "optDefaultHint": {
     "message": "没有在聊天里单独选择语言时，使用这一项。"
+  },
+  "contactSameLanguage": {
+    "message": "对方用的也是你的语言。如果仍要翻译，请在“发送语言”中选择。"
   }
 }

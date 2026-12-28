@@ -6,13 +6,13 @@ import { endpointOf, isConfigured, loadChoices, loadSettings, originPattern } fr
 const WHATSAPP = 'https://web.whatsapp.com/*';
 const chatId = (chat) => `chat:${chat}`;
 
+cachePrune().catch(console.warn);
 // Keep API keys out of reach of content scripts.
 chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install') chrome.runtime.openOptionsPage();
 });
-chrome.runtime.onStartup.addListener(() => cachePrune().catch(console.warn));
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
 chrome.storage.onChanged.addListener(async () => {

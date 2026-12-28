@@ -70,19 +70,23 @@ globalThis.WhatsAppDom = (() => {
   }
 
   // true, false, or null while the message is not laid out yet.
-  function isIncoming(el) {
+  function isIncoming(el, list) {
     if (el.closest(SELECTORS.incoming)) return true;
     if (el.closest(SELECTORS.outgoing)) return false;
     const [flag] = rawId(el).split('_');
     if (flag === 'false' || flag === 'true') return flag === 'false';
     // Newer versions mark neither, so go by the side the bubble is on.
-    const list = scroller();
     const box = el.getBoundingClientRect();
     if (!list || !box.width) return null;
     const frame = list.getBoundingClientRect();
     const onLeft = box.left - frame.left < frame.right - box.right;
     return getComputedStyle(list).direction === 'rtl' ? !onLeft : onLeft;
   }
+
+  const receivedMessages = () => {
+    const list = scroller();
+    return messages().filter((el) => isIncoming(el, list));
+  };
 
   function sender(el) {
     const match = /^\[[^\]]*\]\s*(.*?):\s*$/.exec(clean(el.getAttribute('data-pre-plain-text')));
@@ -93,8 +97,7 @@ globalThis.WhatsAppDom = (() => {
   // is named after. People who are not in the contacts appear as a number or as
   // "~name", which need not match. A wrong "yes" only means translation starts
   // switched off.
-  function isGroup() {
-    const received = messages().filter((el) => isIncoming(el));
+  function isGroup(received) {
     const ids = received.map(rawId);
     if (ids.some((id) => id.includes('@g.us'))) return true;
     if (ids.some((id) => id.includes('@c.us'))) return false;
@@ -257,6 +260,10 @@ globalThis.WhatsAppDom = (() => {
     return clean((blocks.length ? blocks : [el]).map(readNode).join('\n'));
   }
 
+  // Whether the text ends in "@name" or ":word" that is still being typed, so
+  // that Enter picks from WhatsApp's list. A finished one is followed by a space.
+  const isPicking = (el) => /(^|\s)[@:][\p{L}\w]*$/u.test(readNode(el).replace(INVISIBLE, ''));
+
   function paste(el, text) {
     const clipboardData = new DataTransfer();
     clipboardData.setData('text/plain', text);
@@ -280,7 +287,7 @@ globalThis.WhatsAppDom = (() => {
       getSelection().selectAllChildren(el);
       await sleep(50); // the editor picks up the new selection asynchronously
       // The user may have switched chats or clicked elsewhere in the meantime.
-      if (!el.isConnected || document.activeElement !== el) return false;
+      if (!el.isConnected || document.activeElement !== el || !readDraft(el).includes(before)) return false;
       insert(el, text);
 
       let now;
@@ -299,7 +306,7 @@ globalThis.WhatsAppDom = (() => {
 
   return {
     main, footer, editor, chatTitle, messages, messageText, messageId,
-    isIncoming, isGroup, readDraft, replaceDraft, placeBar, reserve, keepAtEnd,
+    receivedMessages, isGroup, readDraft, isPicking, replaceDraft, placeBar, reserve, keepAtEnd,
     isSendButton,
   };
 })();
