@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LingoBubble</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../icons/icon48.png" alt="" width="40" height="40">
+      <div>
+        <h1 data-i18n="optTitle"></h1>
+        <p data-i18n="optIntro"></p>
+      </div>
+    </header>
+
+    <form id="form" novalidate>
+      <fieldset>
+        <legend data-i18n="optService"></legend>
+        <div class="choices">
+          <label><input type="radio" name="provider" value="openai"><span data-i18n="optOpenai"></span></label>
+          <label><input type="radio" name="provider" value="claude"><span data-i18n="optClaude"></span></label>
+          <label><input type="radio" name="provider" value="deepl"><span data-i18n="optDeepl"></span></label>
+        </div>
+
+        <div data-for="openai">
+          <label class="field"><span data-i18n="optPreset"></span><select id="preset"></select></label>
+          <label class="field"><span data-i18n="optBaseUrl"></span><input id="baseUrl" type="url" spellcheck="false"></label>
+        </div>
+
+        <div class="field">
+          <label for="key" data-i18n="optKey"></label>
+          <input id="key" type="password" autocomplete="off" spellcheck="false">
+          <a id="keyLink" target="_blank" rel="noreferrer" data-i18n="optGetKey"></a>
+          <p class="hint" data-for="deepl" data-i18n="optDeeplHint"></p>
+        </div>
+
+        <div class="field" data-for="openai claude">
+          <label for="model" data-i18n="optModel"></label>
+          <div class="inline">
+            <input id="model" list="models" autocomplete="off" spellcheck="false">
+            <button type="button" id="loadModels" class="secondary" data-i18n="optLoadModels"></button>
+          </div>
+          <datalist id="models"></datalist>
+          <p class="hint" data-i18n="optModelHint"></p>
+          <p id="modelStatus" class="status" role="status"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="optLanguage"></legend>
+        <div class="field">
+          <select id="myLang" aria-describedby="langHint"></select>
+          <p id="langHint" class="hint" data-i18n="optLanguageHint"></p>
+        </div>
+        <label class="check"><input id="useContext" type="checkbox"><span data-i18n="optContext"></span></label>
+        <p class="hint indent" data-i18n="optContextHint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="optPrivacy"></legend>
+        <p data-i18n="optPrivacyText"></p>
+        <p data-i18n="optPrivacyLocal"></p>
+        <label class="check"><input id="consent" type="checkbox"><span data-i18n="optConsent"></span></label>
+      </fieldset>
+
+      <div class="actions">
+        <button id="save" data-i18n="optSave"></button>
+        <p id="status" class="status" role="status"></p>
+      </div>
+    </form>
+
+    <footer>
+      <button type="button" id="clear" class="secondary" data-i18n="optClear"></button>
+      <p class="hint" data-i18n="optUnofficial"></p>
+    </footer>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

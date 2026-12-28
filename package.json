@@ -1,0 +1,16 @@
+{
+  "name": "lingobubble",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unit.test.js",
+    "test:e2e": "node tests/e2e.cjs",
+    "zip": "mkdir -p dist && cd extension && zip -qr ../dist/lingobubble.zip . -x icons/icon.svg"
+  },
+  "devDependencies": {
+    "@lexical/history": "^0.54.0",
+    "@lexical/rich-text": "^0.54.0",
+    "lexical": "^0.54.0"
+  }
+}

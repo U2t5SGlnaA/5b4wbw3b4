@@ -1,0 +1,260 @@
+{
+  "extName": {
+    "message": "LingoBubble 聊天翻译"
+  },
+  "extDescription": {
+    "message": "用你自己的 DeepL 或大模型 API key 翻译 WhatsApp 网页版聊天。非官方插件，与 WhatsApp、Meta 无关。"
+  },
+  "actionTitle": {
+    "message": "LingoBubble 设置"
+  },
+  "translate": {
+    "message": "翻译"
+  },
+  "translating": {
+    "message": "翻译中…"
+  },
+  "retry": {
+    "message": "重试"
+  },
+  "autoTranslate": {
+    "message": "自动翻译收到的消息"
+  },
+  "translateGroup": {
+    "message": "翻译这个群"
+  },
+  "sendLanguage": {
+    "message": "发送语言"
+  },
+  "autoDetect": {
+    "message": "跟随对方"
+  },
+  "translateDraft": {
+    "message": "翻译草稿"
+  },
+  "shortcut": {
+    "message": "Alt+T。译文由你检查后自己发送。"
+  },
+  "notSetUp": {
+    "message": "LingoBubble 还没设置好。"
+  },
+  "setUp": {
+    "message": "去设置"
+  },
+  "openSettings": {
+    "message": "打开设置"
+  },
+  "draftEmpty": {
+    "message": "先输入要发送的内容，再翻译。"
+  },
+  "draftChanged": {
+    "message": "翻译期间草稿有改动，已保留你的内容。"
+  },
+  "chooseLanguage": {
+    "message": "无法判断对方使用的语言，请在“发送语言”中选择。"
+  },
+  "originalText": {
+    "message": "原文：$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "restore": {
+    "message": "恢复原文"
+  },
+  "copy": {
+    "message": "复制"
+  },
+  "insertFailed": {
+    "message": "无法把译文填入输入框，请手动复制：$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoPaused": {
+    "message": "自动翻译已暂停。$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_no_consent": {
+    "message": "请先在设置中同意数据说明。"
+  },
+  "err_not_configured": {
+    "message": "请先在设置中填写 API key。"
+  },
+  "err_no_permission": {
+    "message": "插件没有访问翻译服务的权限，请重新保存设置并允许访问。"
+  },
+  "err_auth": {
+    "message": "翻译服务拒绝了这个 API key。"
+  },
+  "err_quota": {
+    "message": "翻译服务的余额或额度已用完。"
+  },
+  "err_not_found": {
+    "message": "找不到该模型或接口地址，请检查设置。"
+  },
+  "err_rate_limit": {
+    "message": "请求太频繁，请稍等。"
+  },
+  "err_server": {
+    "message": "翻译服务暂时出错。"
+  },
+  "err_network": {
+    "message": "无法连接翻译服务。"
+  },
+  "err_timeout": {
+    "message": "翻译服务响应超时。"
+  },
+  "err_bad_request": {
+    "message": "翻译服务不接受这个请求。"
+  },
+  "err_unsupported_lang": {
+    "message": "翻译服务不支持这种语言。"
+  },
+  "err_refused": {
+    "message": "模型拒绝翻译这条消息。"
+  },
+  "err_empty": {
+    "message": "翻译服务没有返回内容。"
+  },
+  "err_too_long": {
+    "message": "这条消息太长，无法翻译。"
+  },
+  "err_reload": {
+    "message": "LingoBubble 已更新，请刷新页面。"
+  },
+  "err_unknown": {
+    "message": "出错了。"
+  },
+  "optTitle": {
+    "message": "LingoBubble 设置"
+  },
+  "optIntro": {
+    "message": "使用你自己的 API key，请求直接发给你选择的服务，中间没有其他服务器。"
+  },
+  "optService": {
+    "message": "翻译服务"
+  },
+  "optOpenai": {
+    "message": "大模型（OpenAI 兼容接口）"
+  },
+  "optClaude": {
+    "message": "Claude"
+  },
+  "optDeepl": {
+    "message": "DeepL"
+  },
+  "optPreset": {
+    "message": "服务商"
+  },
+  "optCustom": {
+    "message": "其他"
+  },
+  "optBaseUrl": {
+    "message": "接口地址"
+  },
+  "optKey": {
+    "message": "API key"
+  },
+  "optGetKey": {
+    "message": "申请 key"
+  },
+  "optModel": {
+    "message": "模型"
+  },
+  "optLoadModels": {
+    "message": "读取模型列表"
+  },
+  "optModelsLoaded": {
+    "message": "找到 $VALUE$ 个模型，请在模型栏选择。",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optModelHint": {
+    "message": "聊天翻译通常用小而快的模型就够，费用也更低。"
+  },
+  "optDeeplHint": {
+    "message": "需要开通 DeepL API 套餐，普通 DeepL 翻译订阅不带 API key。"
+  },
+  "optLanguage": {
+    "message": "我的语言"
+  },
+  "optLanguageHint": {
+    "message": "收到的消息会翻译成这种语言。"
+  },
+  "optContext": {
+    "message": "附带最多 5 条之前的消息作为上下文"
+  },
+  "optContextHint": {
+    "message": "短句翻译更准确，但会多发送一些聊天内容，费用也更高。"
+  },
+  "optPrivacy": {
+    "message": "数据说明"
+  },
+  "optPrivacyText": {
+    "message": "你翻译的消息和草稿会发送给上面选择的服务。打开自动翻译后，屏幕上出现的每条收到的消息都会发送。这部分内容不受 WhatsApp 端到端加密保护，适用该服务自己的隐私条款。"
+  },
+  "optPrivacyLocal": {
+    "message": "API key、设置、聊天名称和译文只保存在这个浏览器中，未加密。"
+  },
+  "optConsent": {
+    "message": "我同意把要翻译的消息发送给该服务"
+  },
+  "optSave": {
+    "message": "保存并测试"
+  },
+  "optSaving": {
+    "message": "测试中…"
+  },
+  "optSaved": {
+    "message": "可以使用。测试译文：$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSavedReload": {
+    "message": "如果 WhatsApp 网页版已打开，请刷新页面。"
+  },
+  "optSavedFailed": {
+    "message": "已保存，但测试失败。$VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSavedOff": {
+    "message": "已保存。同意数据说明之前，翻译不会启用。"
+  },
+  "optNeedKey": {
+    "message": "请先填写 API key 和模型。"
+  },
+  "optBadUrl": {
+    "message": "请输入以 https:// 开头的完整地址"
+  },
+  "optDenied": {
+    "message": "你没有允许访问该服务，设置未保存。"
+  },
+  "optClear": {
+    "message": "清除已保存的译文和聊天设置"
+  },
+  "optCleared": {
+    "message": "已清除。"
+  },
+  "optUnofficial": {
+    "message": "非官方插件，与 WhatsApp、Meta 没有关联。"
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "extName": {
+    "message": "LingoBubble – Chat Translator"
+  },
+  "extDescription": {
+    "message": "Translate chats on WhatsApp Web with your own DeepL or AI model API key. Unofficial, not affiliated with WhatsApp or Meta."
+  },
+  "actionTitle": {
+    "message": "LingoBubble settings"
+  },
+  "translate": {
+    "message": "Translate"
+  },
+  "translating": {
+    "message": "Translating…"
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "autoTranslate": {
+    "message": "Auto-translate messages"
+  },
+  "translateGroup": {
+    "message": "Translate this group"
+  },
+  "sendLanguage": {
+    "message": "Send in"
+  },
+  "autoDetect": {
+    "message": "Same as contact"
+  },
+  "translateDraft": {
+    "message": "Translate draft"
+  },
+  "shortcut": {
+    "message": "Alt+T. You check it and press send yourself."
+  },
+  "notSetUp": {
+    "message": "LingoBubble is not set up yet."
+  },
+  "setUp": {
+    "message": "Set up"
+  },
+  "openSettings": {
+    "message": "Open settings"
+  },
+  "draftEmpty": {
+    "message": "Type a message first, then translate it."
+  },
+  "draftChanged": {
+    "message": "The draft changed while translating, so it was left as it is."
+  },
+  "chooseLanguage": {
+    "message": "Could not tell which language your contact uses. Choose one under “Send in”."
+  },
+  "originalText": {
+    "message": "Original: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "restore": {
+    "message": "Restore"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "insertFailed": {
+    "message": "Could not put the translation in the message box. Copy it instead: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoPaused": {
+    "message": "Auto-translate paused. $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_no_consent": {
+    "message": "Agree to the data notice in the settings first."
+  },
+  "err_not_configured": {
+    "message": "Add an API key in the settings first."
+  },
+  "err_no_permission": {
+    "message": "The extension has no access to the translation service. Save the settings again to allow it."
+  },
+  "err_auth": {
+    "message": "The translation service rejected the API key."
+  },
+  "err_quota": {
+    "message": "The translation service reports no remaining balance or quota."
+  },
+  "err_not_found": {
+    "message": "The model or address was not found. Check the settings."
+  },
+  "err_rate_limit": {
+    "message": "Too many requests. Wait a moment."
+  },
+  "err_server": {
+    "message": "The translation service has a problem right now."
+  },
+  "err_network": {
+    "message": "Could not reach the translation service."
+  },
+  "err_timeout": {
+    "message": "The translation service took too long to answer."
+  },
+  "err_bad_request": {
+    "message": "The translation service did not accept the request."
+  },
+  "err_unsupported_lang": {
+    "message": "The translation service does not support this language."
+  },
+  "err_refused": {
+    "message": "The model declined to translate this message."
+  },
+  "err_empty": {
+    "message": "The translation service returned nothing."
+  },
+  "err_too_long": {
+    "message": "This message is too long to translate."
+  },
+  "err_reload": {
+    "message": "LingoBubble was updated. Refresh this page."
+  },
+  "err_unknown": {
+    "message": "Something went wrong."
+  },
+  "optTitle": {
+    "message": "LingoBubble settings"
+  },
+  "optIntro": {
+    "message": "Uses your own API key and sends requests straight to the service you choose. There is no server in between."
+  },
+  "optService": {
+    "message": "Translation service"
+  },
+  "optOpenai": {
+    "message": "AI model (OpenAI-compatible)"
+  },
+  "optClaude": {
+    "message": "Claude"
+  },
+  "optDeepl": {
+    "message": "DeepL"
+  },
+  "optPreset": {
+    "message": "Provider"
+  },
+  "optCustom": {
+    "message": "Other"
+  },
+  "optBaseUrl": {
+    "message": "API address"
+  },
+  "optKey": {
+    "message": "API key"
+  },
+  "optGetKey": {
+    "message": "Get a key"
+  },
+  "optModel": {
+    "message": "Model"
+  },
+  "optLoadModels": {
+    "message": "Load models"
+  },
+  "optModelsLoaded": {
+    "message": "$VALUE$ models found. Pick one in the model field.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optModelHint": {
+    "message": "Small, fast models cost less and are usually enough for chat."
+  },
+  "optDeeplHint": {
+    "message": "Needs a DeepL API plan. A normal DeepL Translator subscription has no API key."
+  },
+  "optLanguage": {
+    "message": "My language"
+  },
+  "optLanguageHint": {
+    "message": "Received messages are translated into this language."
+  },
+  "optContext": {
+    "message": "Send up to 5 earlier messages for context"
+  },
+  "optContextHint": {
+    "message": "Short replies are translated more accurately, but more text is sent and it costs more."
+  },
+  "optPrivacy": {
+    "message": "Your data"
+  },
+  "optPrivacyText": {
+    "message": "Messages you translate, and drafts you translate before sending, go to the service chosen above. With auto-translate on, that includes every received message that appears on screen. WhatsApp’s end-to-end encryption does not cover this copy; the service’s own privacy terms apply."
+  },
+  "optPrivacyLocal": {
+    "message": "Your API key, settings, chat names and translations are stored unencrypted in this browser only."
+  },
+  "optConsent": {
+    "message": "I agree to send the messages I translate to this service"
+  },
+  "optSave": {
+    "message": "Save and test"
+  },
+  "optSaving": {
+    "message": "Testing…"
+  },
+  "optSaved": {
+    "message": "Works. Test translation: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSavedReload": {
+    "message": "Refresh WhatsApp Web if it is already open."
+  },
+  "optSavedFailed": {
+    "message": "Saved, but the test failed. $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSavedOff": {
+    "message": "Saved. Translation stays off until you agree to the data notice."
+  },
+  "optNeedKey": {
+    "message": "Fill in the API key and model first."
+  },
+  "optBadUrl": {
+    "message": "Enter a full address that starts with https://"
+  },
+  "optDenied": {
+    "message": "Chrome access to this service was not allowed, so nothing was saved."
+  },
+  "optClear": {
+    "message": "Clear stored translations and chat settings"
+  },
+  "optCleared": {
+    "message": "Cleared."
+  },
+  "optUnofficial": {
+    "message": "Unofficial extension. Not affiliated with WhatsApp or Meta."
+  }
+}
