@@ -15,7 +15,7 @@
   let chat = '';
   let bar = null;
   let barSignature = '';
-  let notice = null; // { text, original?, copy?, error?, settings?, resume? }
+  let notice = null; // { text, label?, original?, copy?, error?, settings?, resume? }
   let draft = null; // { original, translated } while the box holds our translation
   let translatingDraft = false;
   let autoPaused = false;
@@ -116,6 +116,31 @@
     return node;
   }
 
+  const ICONS = {
+    translate: 'M2.5 5h9M7 3v2M9.8 5c-.7 3.2-3 5.8-6.3 7.3M4.6 7.5c1 2 2.8 3.6 5 4.5M10 17.5 13.75 9l3.75 8.5M11.3 14.7h4.9',
+    undo: 'M7 4.5 3.5 8 7 11.5M4 8h7.75a4.25 4.25 0 0 1 0 8.5H8',
+    chevron: 'm6 8 4 4 4-4',
+    close: 'm5.5 5.5 9 9m0-9-9 9',
+  };
+
+  function icon(name) {
+    const SVG = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(SVG, 'svg');
+    const path = document.createElementNS(SVG, 'path');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('class', 'lb-icon');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', ICONS[name]);
+    svg.append(path);
+    return svg;
+  }
+
+  function iconButton(className, name, text, onClick) {
+    const button = el('button', className, '', onClick);
+    button.append(icon(name), text);
+    return button;
+  }
+
   function render(entry) {
     const { node, status } = entry;
     if (!node || entryOf.get(node) !== entry) return;
@@ -132,7 +157,7 @@
         el('button', 'lb-link', t('retry'), () => translateEntry(entry)),
       );
     } else if (status === 'idle') {
-      node.replaceChildren(el('button', 'lb-link', t('translate'), () => translateEntry(entry)));
+      node.replaceChildren(iconButton('lb-chip', 'translate', t('translate'), () => translateEntry(entry)));
     } else {
       node.replaceChildren();
     }
@@ -140,7 +165,7 @@
 
   function setStatus(entry, status, extra) {
     Object.assign(entry, { status }, extra);
-    render(entry);
+    dom.keepAtEnd(() => render(entry));
   }
 
   function contextFor(message) {
@@ -202,7 +227,8 @@
   function decorate(message, enabled) {
     let node = message.querySelector(':scope > .lb-msg');
     const incoming = dom.isIncoming(message);
-    const text = enabled && incoming !== false ? dom.messageText(message) : '';
+    // Your own messages get a button as well, but are never sent automatically.
+    const text = enabled && incoming !== null ? dom.messageText(message) : '';
     if (!text || !hasWords(text)) {
       node?.remove();
       return;
@@ -211,7 +237,7 @@
     const id = `${dom.messageId(message)}\n${text}`; // editing a message makes a new entry
     let entry = entries.get(id);
     if (!entry) {
-      entry = { text, incoming: incoming === true, status: 'checking', node: null };
+      entry = { text, incoming, status: 'checking', node: null };
       entries.set(id, entry);
       const created = entry;
       detect(text).catch(() => null).then((lang) => {
@@ -270,7 +296,7 @@
       const translated = dom.readDraft(current);
       if (!translated) return; // already sent
       draft = { original, translated };
-      say({ text: t('originalText', original), original });
+      say({ label: t('original'), text: original, original });
     } finally {
       translatingDraft = false;
       renderBar();
@@ -290,16 +316,17 @@
     const wrap = el('label', 'lb-toggle');
     const input = document.createElement('input');
     input.type = 'checkbox';
+    input.setAttribute('role', 'switch');
     input.checked = checked;
     input.addEventListener('change', () => onChange(input.checked));
-    wrap.append(input, label);
+    wrap.append(input, el('span', 'lb-track'), el('span', 'lb-label', label));
     return wrap;
   }
 
   function languagePicker() {
+    const wrap = el('label', 'lb-picker');
     const select = document.createElement('select');
     select.className = 'lb-select';
-    select.setAttribute('aria-label', t('sendLanguage'));
     const placeholder = new Option(t('autoDetect'), '');
     select.append(placeholder, ...state.languages.map((code) => new Option(names.of(code), code)));
     select.value = state.chat.lang ?? '';
@@ -308,7 +335,8 @@
       send({ type: 'setChat', chat, patch: { lang: select.value } });
       if (notice?.error) say(null);
     });
-    return select;
+    wrap.append(el('span', 'lb-prefix', t('sendLanguage')), select, icon('chevron'));
+    return wrap;
   }
 
   function renderBar() {
@@ -322,8 +350,8 @@
 
     const rows = [];
     if (state && !state.ready) {
-      const row = el('div', 'lb-row', t('notSetUp'));
-      row.append(el('button', 'lb-link', t('setUp'), openOptions));
+      const row = el('div', 'lb-row');
+      row.append(el('span', 'lb-notice', t('notSetUp')), el('button', 'lb-button', t('setUp'), openOptions));
       rows.push(row);
     } else if (state) {
       const row = el('div', 'lb-row');
@@ -335,19 +363,23 @@
       if (!group || state.chat.group) {
         row.append(toggle(t('autoTranslate'), state.auto, (value) => send({ type: 'setAuto', value })));
       }
-      const button = el('button', 'lb-button', t(translatingDraft ? 'translating' : 'translateDraft'), translateDraft);
+      const label = t(translatingDraft ? 'translating' : 'translateDraft');
+      const button = iconButton('lb-button', 'translate', label, translateDraft);
+      button.classList.toggle('lb-busy', translatingDraft);
       button.disabled = translatingDraft;
       button.title = t('shortcut');
-      row.append(el('span', 'lb-space'), el('span', 'lb-hint', t('sendLanguage')), languagePicker(), button);
+      row.append(el('span', 'lb-space'), languagePicker(), button);
       rows.push(row);
     }
     if (notice) {
-      const row = el('div', 'lb-row');
+      const row = el('div', 'lb-row lb-message');
       const text = el('span', notice.error ? 'lb-notice lb-error' : 'lb-notice', notice.text);
       text.dir = 'auto';
+      text.title = notice.text;
+      if (notice.label) row.append(el('span', 'lb-tag', notice.label));
       row.append(text);
       const { original, copy } = notice;
-      if (original) row.append(el('button', 'lb-link', t('restore'), () => restoreDraft(original)));
+      if (original) row.append(iconButton('lb-link', 'undo', t('restore'), () => restoreDraft(original)));
       if (copy) row.append(el('button', 'lb-link', t('copy'), () => navigator.clipboard.writeText(copy)));
       if (notice.settings) row.append(el('button', 'lb-link', t('openSettings'), openOptions));
       if (notice.resume) {
@@ -357,12 +389,25 @@
           translateVisible();
         }));
       }
-      rows.push(row);
+      if (!notice.resume) {
+        const close = iconButton('lb-close', 'close', '', () => say(null));
+        close.title = t('close');
+        close.setAttribute('aria-label', t('close'));
+        row.append(close);
+      }
+      rows.unshift(row);
     }
     bar.replaceChildren(...rows);
+    dom.placeBar(bar);
   }
 
   // -------------------------------------------------------- follow the page
+
+  // The message box grows with the draft, replies and link previews.
+  let watchedFooter = null;
+  const resizes = new ResizeObserver(() => requestAnimationFrame(() => {
+    if (bar?.isConnected && dom.footer()) dom.placeBar(bar);
+  }));
 
   function sync() {
     const footer = dom.footer();
@@ -376,13 +421,18 @@
       queue.length = 0;
       entries.clear();
       bar?.remove();
+      dom.reserve(0);
       if (chat) loadState();
       return;
     }
     if (!chat) return;
 
     bar ??= el('div', 'lb-bar');
-    if (bar.nextElementSibling !== footer) footer.before(bar);
+    if (footer !== watchedFooter) {
+      watchedFooter = footer;
+      resizes.disconnect();
+      for (const node of [bar, footer, dom.main()]) resizes.observe(node);
+    }
     if (draft) {
       // Sent or cleared: the original is no longer useful.
       const box = dom.editor();
@@ -392,9 +442,12 @@
       }
     }
     renderBar();
+    dom.placeBar(bar);
 
     const enabled = incomingEnabled();
-    for (const message of dom.messages()) decorate(message, enabled);
+    dom.keepAtEnd(() => {
+      for (const message of dom.messages()) decorate(message, enabled);
+    });
     translateVisible();
   }
 

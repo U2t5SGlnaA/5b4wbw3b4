@@ -37,12 +37,13 @@ const server = http.createServer(async (req, res) => {
   send(200, { choices: [{ finish_reason: 'stop', message: { content: DICTIONARY[text] ?? `[${text}]` } }] });
 });
 
+const EMOJI = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><text y="13" font-size="13">😀</text></svg>').toString('base64');
 const MARIA = [
-  { id: 'false_34600@c.us_1', sender: 'Maria', text: 'Hola, ¿cuándo llega mi pedido?' },
-  { id: 'true_34600@c.us_2', out: true, sender: 'Me', text: 'Déjame revisar' },
-  { id: 'false_34600@c.us_3', sender: 'Maria', quote: 'Déjame revisar', html: '¿Me puedes mandar una foto del producto? <img alt="😀" src="data:,">' },
-  { id: 'false_34600@c.us_4', sender: 'Maria', text: '好的，谢谢你' },
-  { id: 'false_34600@c.us_5', sender: 'Maria', text: '👍 https://example.com/abc' },
+  { id: '3A01', sender: 'Maria', text: 'Hola, ¿cuándo llega mi pedido?' },
+  { id: '3A02', out: true, sender: 'Me', text: 'Déjame revisar' },
+  { id: '3A03', sender: 'Maria', quote: 'Déjame revisar', html: `¿Me puedes mandar una foto del producto? <img alt="😀" src="data:image/svg+xml;base64,${EMOJI}">` },
+  { id: '3A04', sender: 'Maria', text: '好的，谢谢你' },
+  { id: '3A05', sender: 'Maria', text: '👍 https://example.com/abc' },
 ];
 
 async function eventually(check, what) {
@@ -121,7 +122,7 @@ async function eventually(check, what) {
     await page.waitForFunction(() => window.ready);
     await page.evaluate((list) => window.openChat('Maria', list), MARIA);
     const bar = page.locator('.lb-bar');
-    await bar.locator('.lb-link').waitFor();
+    await bar.locator('.lb-button').waitFor();
     assert.equal(await page.locator('.lb-msg').count(), 0);
     step('before setup: only a set-up link, nothing translated');
 
@@ -154,32 +155,51 @@ async function eventually(check, what) {
 
     // ----- received messages
     await page.bringToFront();
-    const msg = (n) => page.locator(`[data-id="false_34600@c.us_${n}"] .lb-msg`);
+    const msg = (n) => page.locator(`[data-id="3A0${n}"] .lb-msg`);
     await eventually(async () => {
       assert.equal(await msg(1).getAttribute('data-status'), 'idle');
       assert.equal(await msg(3).getAttribute('data-status'), 'idle');
       assert.equal(await msg(4).getAttribute('data-status'), 'skip');
     }, 'translate buttons');
     assert.equal(await msg(5).count(), 0);
-    assert.equal(await page.locator('.message-out .lb-msg').count(), 0);
-    step('buttons on foreign messages only (not own, Chinese, or link-only ones)');
+    step('buttons on foreign messages only (not Chinese or link-only ones)');
+
+    const place = () => page.evaluate(() => {
+      const rect = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
+      const all = document.querySelectorAll('.bubble');
+      return { bar: rect('.lb-bar'), box: rect(document.querySelector('.stacked') ? 'footer' : '.composer'), down: rect('#down'), last: all[all.length - 1].getBoundingClientRect().toJSON() };
+    });
+    const checkPlace = async (what) => {
+      await page.evaluate(() => { document.querySelector('#scroll').scrollTop = 1e6; });
+      await eventually(async () => {
+        const { bar: b, box: c, down, last } = await place();
+        const gap = c.top - b.bottom;
+        assert.ok(gap >= 7 && gap <= 9, `${what}: gap ${gap}`);
+        assert.ok(b.height >= 30 && b.left >= c.left && b.right <= c.right, `${what}: size`);
+        assert.ok(last.bottom <= b.top, `${what}: last message covered`);
+        assert.ok(!down.width || down.bottom <= b.top, `${what}: scroll button covered`);
+      }, 'bar position');
+    };
+    await checkPlace('floating');
+    step('the bar sits right above the message box and covers nothing');
 
     api.requests.length = 0;
     await msg(1).locator('button').click();
     await eventually(async () => assert.equal(await msg(1).textContent(), '你好，我的订单什么时候到？'), 'click to translate');
     step('click translates one message');
 
-    await bar.locator('input[type=checkbox]').check();
+    await bar.locator('.lb-toggle').click();
     await eventually(async () => assert.equal(await msg(3).textContent(), '可以发一张产品照片给我吗？😀'), 'auto translate');
     assert.deepEqual(api.requests.map((r) => r.text), ['Hola, ¿cuándo llega mi pedido?', '¿Me puedes mandar una foto del producto? 😀']);
-    step('auto-translate handles the rest, leaves out the quoted reply, keeps emoji');
+    assert.equal(await msg(2).getAttribute('data-status'), 'idle');
+    step('auto-translate handles received messages only, leaves out the quoted reply, keeps emoji');
 
     await page.evaluate(() => {
       const el = document.querySelector('#scroll');
       const spacer = document.createElement('div');
       spacer.style.height = '1500px';
       el.append(spacer);
-      window.addMessage({ id: 'false_34600@c.us_6', sender: 'Maria', text: 'Mañana hablamos del precio con mi jefe' });
+      window.addMessage({ id: '3A06', sender: 'Maria', text: 'Mañana hablamos del precio con mi jefe' });
     });
     await msg(6).waitFor({ state: 'attached' });
     await page.waitForTimeout(600);
@@ -189,7 +209,7 @@ async function eventually(check, what) {
     step('messages off screen wait until they are scrolled into view');
     await page.evaluate(() => {
       document.querySelector('#scroll > div:not([role])').remove();
-      document.querySelector('[data-id$="_1"] .copyable-text .selectable-text > span').textContent = 'Mucho más barato en otra tienda';
+      document.querySelector('[data-id="3A01"] .copyable-text .selectable-text > span').textContent = 'Mucho más barato en otra tienda';
     });
     await eventually(async () => assert.equal(await msg(1).textContent(), '别的店便宜多了'), 'edited message');
     step('an edited message is translated again');
@@ -206,6 +226,7 @@ async function eventually(check, what) {
     assert.deepEqual(await page.evaluate(() => window.sent), []);
     assert.equal(await bar.locator('select').inputValue(), 'es');
     await bar.locator('.lb-notice').waitFor();
+    await checkPlace('with a two-line draft');
     await page.waitForTimeout(300);
     await shot(page, 'chat-light');
     await page.evaluate(() => document.body.classList.add('dark'));
@@ -213,7 +234,7 @@ async function eventually(check, what) {
     await page.evaluate(() => document.body.classList.remove('dark'));
     step('draft translated into the contact’s language inside the real editor, not sent');
 
-    await bar.locator('.lb-notice + .lb-link').click();
+    await bar.locator('.lb-link').click();
     await eventually(async () => assert.equal(await page.evaluate(() => window.draftText()), '你好，今天已经发货了\n大概三天到 😀'), 'restored');
     step('original draft can be restored');
 
@@ -253,7 +274,7 @@ async function eventually(check, what) {
     await page.keyboard.press('Shift+Enter');
     await page.keyboard.insertText('大概三天到 😀');
     await page.keyboard.press('Alt+t');
-    await eventually(async () => assert.equal(await bar.locator('.lb-notice.lb-error + .lb-link').count(), 1), 'copy offered');
+    await eventually(async () => assert.equal(await bar.locator('.lb-error ~ .lb-link').count(), 1), 'copy offered');
     assert.match(await bar.locator('.lb-notice').textContent(), /Llega en unos tres días/);
     assert.equal(await page.evaluate(() => window.draftText()), '你好，今天已经发货了\n大概三天到 😀');
     await page.evaluate(() => window.removeEventListener('paste', window.blockPaste, true));
@@ -271,7 +292,7 @@ async function eventually(check, what) {
     assert.equal(api.requests.length, 0);
     assert.equal(await bar.locator('select').inputValue(), '');
     step('groups are off by default even with auto-translate on');
-    await bar.locator('input[type=checkbox]').check();
+    await bar.locator('.lb-toggle').click();
     await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'group on');
     step('a group can be switched on');
 
@@ -282,16 +303,32 @@ async function eventually(check, what) {
     assert.equal(api.requests.length, 0);
     step('contact language is remembered; repeated messages come from the cache');
 
+    await page.evaluate((list) => window.openChat('Maria', list, 'stacked'), MARIA);
+    await page.waitForTimeout(300);
+    await checkPlace('stacked');
+    step('the older page layout works too');
+    await page.setViewportSize({ width: 460, height: 640 });
+    await checkPlace('narrow');
+    await shot(page, 'chat-narrow');
+    await page.setViewportSize({ width: 900, height: 640 });
+    await page.evaluate((list) => window.openChat('+34 600 000 000', list.map((m) => ({ ...m, sender: m.out ? 'Me' : '~Maria' }))), MARIA);
+    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'unsaved contact');
+    step('a contact who is not in the address book is not taken for a group');
+    await page.evaluate((list) => window.openChat('Maria', list), MARIA);
+    await eventually(async () => assert.equal(await page.locator('.lb-msg[data-status=done]').count(), 2), 'Maria again');
+
     // ----- errors
     api.status = 401;
     await page.evaluate(() => {
-      for (let i = 10; i < 16; i += 1) window.addMessage({ id: `false_34600@c.us_${i}`, sender: 'Maria', text: `Necesito saber el precio número ${i}` });
+      for (let i = 10; i < 16; i += 1) window.addMessage({ id: `3A0${i}`, sender: 'Maria', text: `Necesito saber el precio número ${i}` });
       document.querySelector('#scroll').scrollTop = 1e6;
     });
     await bar.locator('.lb-notice.lb-error').waitFor();
     await page.waitForTimeout(500);
     assert.ok(api.requests.length <= 3, `sent ${api.requests.length}`);
     await shot(page, 'chat-error');
+    const end = await place();
+    assert.ok(end.last.bottom <= end.bar.top, 'the newest message moved below the bar');
     step('a rejected key pauses auto-translate instead of failing on every message');
     api.status = 200;
     await bar.locator('.lb-notice ~ .lb-link').last().click();

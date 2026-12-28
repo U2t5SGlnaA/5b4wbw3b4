@@ -18,10 +18,10 @@
     "message": "Try again"
   },
   "autoTranslate": {
-    "message": "Auto-translate messages"
+    "message": "Auto-translate"
   },
   "translateGroup": {
-    "message": "Translate this group"
+    "message": "Translate this chat"
   },
   "sendLanguage": {
     "message": "Send in"
@@ -53,13 +53,11 @@
   "chooseLanguage": {
     "message": "Could not tell which language your contact uses. Choose one under “Send in”."
   },
-  "originalText": {
-    "message": "Original: $VALUE$",
-    "placeholders": {
-      "value": {
-        "content": "$1"
-      }
-    }
+  "original": {
+    "message": "Original"
+  },
+  "close": {
+    "message": "Close"
   },
   "restore": {
     "message": "Restore"

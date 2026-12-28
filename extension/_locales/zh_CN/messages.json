@@ -18,10 +18,10 @@
     "message": "重试"
   },
   "autoTranslate": {
-    "message": "自动翻译收到的消息"
+    "message": "自动翻译"
   },
   "translateGroup": {
-    "message": "翻译这个群"
+    "message": "翻译此聊天"
   },
   "sendLanguage": {
     "message": "发送语言"
@@ -53,13 +53,11 @@
   "chooseLanguage": {
     "message": "无法判断对方使用的语言，请在“发送语言”中选择。"
   },
-  "originalText": {
-    "message": "原文：$VALUE$",
-    "placeholders": {
-      "value": {
-        "content": "$1"
-      }
-    }
+  "original": {
+    "message": "原文"
+  },
+  "close": {
+    "message": "关闭"
   },
   "restore": {
     "message": "恢复原文"

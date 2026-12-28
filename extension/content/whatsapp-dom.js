@@ -15,7 +15,7 @@ globalThis.WhatsAppDom = (() => {
     textFallback: 'span[dir="ltr"], span[dir="rtl"]',
     incoming: '.message-in',
     outgoing: '.message-out',
-    id: '[data-id]', // "false_<number>@c.us_<id>", or only an id
+    id: '[data-id]', // "false_<number>@c.us_<id>", newer versions only have an id
   };
   const OURS = '.lb-msg, .lb-bar';
 
@@ -61,12 +61,27 @@ globalThis.WhatsAppDom = (() => {
   const rawId = (el) => el.closest(SELECTORS.id)?.getAttribute('data-id') ?? '';
   const messageId = (el) => rawId(el) || el.getAttribute('data-pre-plain-text');
 
-  // true, false, or null when the page gives no answer.
+  function scroller() {
+    const start = main()?.querySelector(SELECTORS.message);
+    for (let p = start?.parentElement; p && p.id !== 'main'; p = p.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
+    }
+    return null;
+  }
+
+  // true, false, or null while the message is not laid out yet.
   function isIncoming(el) {
     if (el.closest(SELECTORS.incoming)) return true;
     if (el.closest(SELECTORS.outgoing)) return false;
     const [flag] = rawId(el).split('_');
-    return flag === 'false' ? true : flag === 'true' ? false : null;
+    if (flag === 'false' || flag === 'true') return flag === 'false';
+    // Newer versions mark neither, so go by the side the bubble is on.
+    const list = scroller();
+    const box = el.getBoundingClientRect();
+    if (!list || !box.width) return null;
+    const frame = list.getBoundingClientRect();
+    const onLeft = box.left - frame.left < frame.right - box.right;
+    return getComputedStyle(list).direction === 'rtl' ? !onLeft : onLeft;
   }
 
   function sender(el) {
@@ -75,14 +90,108 @@ globalThis.WhatsAppDom = (() => {
   }
 
   // In a one-to-one chat every received message comes from the person the chat
-  // is named after. A wrong "yes" only means translation starts switched off.
+  // is named after. People who are not in the contacts appear as a number or as
+  // "~name", which need not match. A wrong "yes" only means translation starts
+  // switched off.
   function isGroup() {
     const received = messages().filter((el) => isIncoming(el));
     const ids = received.map(rawId);
     if (ids.some((id) => id.includes('@g.us'))) return true;
     if (ids.some((id) => id.includes('@c.us'))) return false;
+    const senders = new Set(received.map(sender).filter(Boolean));
     const title = chatTitle();
-    return received.map(sender).some((name) => name && name !== title);
+    if (senders.size > 1) return true;
+    return senders.size === 1 && !senders.has(title) && !/^(~|\+?[\d\s()-]{7,}$)/.test(title);
+  }
+
+  // The visible message box: the outermost element around the editor that has a
+  // background. In newer versions it floats above the messages.
+  function composer() {
+    const end = footer();
+    let found = end;
+    for (let p = editor(); p && p !== end?.parentElement; p = p.parentElement) {
+      if (!/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(p).backgroundColor)) found = p;
+    }
+    return found;
+  }
+
+  const isReversed = (list) => getComputedStyle(list).flexDirection === 'column-reverse';
+  const toEnd = (list) => (isReversed(list) ? -list.scrollTop : list.scrollHeight - list.clientHeight - list.scrollTop);
+
+  // Runs `change`, which may make messages taller. Someone reading the newest
+  // message keeps seeing it.
+  function keepAtEnd(change) {
+    const list = scroller();
+    const atEnd = list && toEnd(list) < 20;
+    change();
+    if (atEnd) list.scrollTop = isReversed(list) ? 0 : list.scrollHeight;
+  }
+
+  const GAP = 8; // around the bar
+
+  // Keeps `px` free at the end of the message list, so the last message is not
+  // covered. A border also works when the list reaches below the message box.
+  let reservedIn = null;
+  function reserve(px) {
+    const list = scroller();
+    if (reservedIn && reservedIn !== list) reservedIn.style.borderBottom = '';
+    reservedIn = list;
+    if (!list) return;
+    const before = parseFloat(list.style.borderBottomWidth) || 0;
+    if (before === px) return;
+    list.style.borderBottom = px ? `${px}px solid transparent` : '';
+    if (!isReversed(list)) list.scrollTop += px - before;
+  }
+
+  // How much to reserve so that the end of the chat stays above our bar. Works
+  // from positions, because how much room the page leaves itself varies.
+  function neededSpace(bar) {
+    const list = scroller();
+    const rows = list?.querySelectorAll(SELECTORS.id);
+    if (!rows?.length) return 0;
+    const now = parseFloat(list.style.borderBottomWidth) || 0;
+    const { top, height } = bar.getBoundingClientRect();
+    const rest = toEnd(list);
+    // Further up, the last message may not be on the page at all.
+    if (rest > 100) return now || height + GAP;
+    const missing = rows[rows.length - 1].getBoundingClientRect().bottom - rest + GAP - top;
+    return Math.max(0, Math.ceil(now + missing));
+  }
+
+  // Moves WhatsApp's own floating buttons ("scroll to bottom") above our bar.
+  const lifted = new WeakMap();
+  function liftButtons(bar) {
+    const list = scroller();
+    const area = bar.getBoundingClientRect();
+    for (const button of bar.parentElement.querySelectorAll('button, [role="button"]')) {
+      if (bar.contains(button) || list?.contains(button) || footer()?.contains(button)) continue;
+      if (button.parentElement.closest('button, [role="button"]')) continue;
+      const box = button.getBoundingClientRect();
+      const shift = button.style.translate ? lifted.get(button) ?? 0 : 0;
+      const overlap = box.bottom + shift - (area.top - GAP); // from its own place
+      const covered = box.width > 0 && overlap > 0 && box.top + shift < area.bottom + GAP
+        && box.right > area.left && box.left < area.right;
+      const next = covered ? Math.ceil(overlap) : 0;
+      if (next === shift) continue;
+      button.style.translate = next ? `0 ${-next}px` : '';
+      lifted.set(button, next);
+    }
+  }
+
+  // Puts the bar right above the message box, whatever the page's layout is.
+  function placeBar(bar) {
+    const box = composer();
+    if (!box) return;
+    if (bar.parentElement !== footer().parentElement) footer().before(bar);
+    const target = box.getBoundingClientRect();
+    const frame = (bar.offsetParent ?? document.body).getBoundingClientRect();
+    const inset = parseFloat(getComputedStyle(box).borderTopLeftRadius) ? 0 : GAP;
+    bar.style.left = `${target.left - frame.left + inset}px`;
+    bar.style.right = `${frame.right - target.right + inset}px`;
+    bar.style.bottom = `${frame.bottom - target.top + GAP}px`;
+    const height = Math.ceil(bar.getBoundingClientRect().height);
+    reserve(height && neededSpace(bar));
+    if (height) liftButtons(bar);
   }
 
   // Not innerText: it reports two line breaks between paragraphs.
@@ -133,6 +242,6 @@ globalThis.WhatsAppDom = (() => {
 
   return {
     main, footer, editor, chatTitle, messages, messageText, messageId,
-    isIncoming, isGroup, readDraft, replaceDraft,
+    isIncoming, isGroup, readDraft, replaceDraft, placeBar, reserve, keepAtEnd,
   };
 })();
